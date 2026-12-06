@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ttd-seva-tracker-v1.2.1';
+const CACHE_NAME = 'ttd-seva-tracker-v1.3.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -46,6 +46,7 @@ self.addEventListener('fetch', (event) => {
   if (
     url.pathname.endsWith('.html') ||
     url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.css') ||
     url.pathname === '/' ||
     url.pathname.endsWith('/ttd-seva-tracker/')
   ) {

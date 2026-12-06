@@ -134,7 +134,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   const splash = document.getElementById('ttd-splash');
   if (splash) {
     playOmSplashSound();
-    const hideSplash = () => splash.classList.add('splash-hide');
+    const hideSplash = () => {
+      splash.classList.add('splash-hide');
+      setTimeout(() => { splash.style.display = 'none'; }, 620);
+    };
     setTimeout(hideSplash, 1850);
     splash.addEventListener('click', hideSplash);
   }
