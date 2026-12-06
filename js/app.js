@@ -60,13 +60,82 @@ window.AppUI = {
   }
 };
 
+// ── Gentle Temple Om Sound (Web Audio API, 136.1 Hz) ──
+function playOmSplashSound() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+
+  let ctx;
+  try {
+    ctx = new AudioCtx();
+  } catch {
+    return;
+  }
+
+  const triggerTone = () => {
+    const now = ctx.currentTime;
+    const duration = 1.9;
+
+    const master = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(520, now);
+
+    // Smooth fade-in and fade-out envelope
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.exponentialRampToValueAtTime(0.18, now + 0.45);
+    master.gain.setValueAtTime(0.18, now + 1.15);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    filter.connect(master);
+    master.connect(ctx.destination);
+
+    // 136.1 Hz (Om frequency) + warm harmonics
+    const freqs = [
+      { f: 136.1, type: 'sine', gain: 0.7 },
+      { f: 272.2, type: 'sine', gain: 0.22 },
+      { f: 408.3, type: 'triangle', gain: 0.08 }
+    ];
+
+    freqs.forEach(({ f, type, gain }) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(f, now);
+      g.gain.setValueAtTime(gain, now);
+      osc.connect(g);
+      g.connect(filter);
+      osc.start(now);
+      osc.stop(now + duration + 0.05);
+    });
+
+    setTimeout(() => ctx.close().catch(() => {}), (duration + 0.2) * 1000);
+  };
+
+  if (ctx.state === 'suspended') {
+    ctx.resume().then(triggerTone).catch(() => {
+      // Fallback: play softly on first touch if browser blocks autoplay
+      const unlock = () => {
+        ctx.resume().then(triggerTone).catch(() => {});
+        document.removeEventListener('touchstart', unlock);
+        document.removeEventListener('pointerdown', unlock);
+      };
+      document.addEventListener('touchstart', unlock, { once: true });
+      document.addEventListener('pointerdown', unlock, { once: true });
+    });
+  } else {
+    triggerTone();
+  }
+}
+
 // ── Init ──
 document.addEventListener('DOMContentLoaded', async () => {
   // Smoothly dismiss Lord Venkateswara Swamy opening splash
   const splash = document.getElementById('ttd-splash');
   if (splash) {
+    playOmSplashSound();
     const hideSplash = () => splash.classList.add('splash-hide');
-    setTimeout(hideSplash, 1750);
+    setTimeout(hideSplash, 1850);
     splash.addEventListener('click', hideSplash);
   }
 
