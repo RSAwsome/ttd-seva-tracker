@@ -34,9 +34,10 @@ window.TtdUtils = {
 
   computeCoolingOpenDates(entry) {
     return {
-      pOpen: entry.pacDate ? this.addDaysISO(entry.pacDate, 31) : '',
+      sOpen: entry.sdDate ? this.addDaysISO(entry.sdDate, 31) : '',
+      vOpen: entry.vsevaDate ? this.addDaysISO(entry.vsevaDate, 31) : '',
       aOpen: entry.arjithaDate ? this.addDaysISO(entry.arjithaDate, 120) : '',
-      sOpen: entry.sdDate ? this.addDaysISO(entry.sdDate, 31) : ''
+      pOpen: entry.pacDate ? this.addDaysISO(entry.pacDate, 31) : ''
     };
   },
 
@@ -130,15 +131,83 @@ window.TtdService = {
 
     const payload = {
       aadhaarNumber: num,
-      pacDate: data.pacDate || '',
+      labelName: (data.labelName || '').trim(),
+      sdDate: data.sdDate || '',
+      vsevaDate: data.vsevaDate || '',
       arjithaDate: data.arjithaDate || '',
-      sdDate: data.sdDate || ''
+      pacDate: data.pacDate || ''
     };
 
     if (id) {
       await TtdCloud.update('aadhaars', id, payload);
     } else {
       await TtdCloud.add('aadhaars', payload);
+    }
+  },
+
+  async upsertAadhaarDate(aadhaarNum, field, dateVal, existingAadhaars) {
+    const num = (aadhaarNum || '').trim();
+    if (!num || !dateVal) return null;
+    const match = existingAadhaars.find(
+      (a) => a.aadhaarNumber.toLowerCase() === num.toLowerCase()
+    );
+    if (match) {
+      const current = match[field] || '';
+      if (!current || dateVal > current) {
+        await TtdCloud.update('aadhaars', match.id, { [field]: dateVal });
+        match[field] = dateVal;
+      }
+      return match;
+    }
+    const payload = {
+      aadhaarNumber: num,
+      labelName: '',
+      sdDate: '',
+      vsevaDate: '',
+      arjithaDate: '',
+      pacDate: '',
+      [field]: dateVal
+    };
+    const newId = await TtdCloud.add('aadhaars', payload);
+    const created = { id: newId, ...payload };
+    existingAadhaars.push(created);
+    return created;
+  },
+
+  async syncAadhaarFromTicket(ticket, existingAadhaars) {
+    if (!ticket || ticket.tripStatus === 'cancelled') return;
+    const dateVal = ticket.darshanDate || '';
+    if (!dateVal) return;
+
+    let field = null;
+    if (ticket.sevaType === 'SED_300') field = 'sdDate';
+    else if (ticket.sevaType === 'VIRTUAL_SEVA' && ticket.virtualDarshanBooked) field = 'vsevaDate';
+    else if (ticket.sevaType === 'ARJITHA_SEVA') field = 'arjithaDate';
+    if (!field) return;
+
+    const list = [...existingAadhaars];
+    for (const p of ticket.pilgrims || []) {
+      if (p.aadhaar && p.aadhaar.trim()) {
+        await this.upsertAadhaarDate(p.aadhaar, field, dateVal, list);
+      }
+    }
+  },
+
+  async syncAadhaarFromLocker(locker, existingAadhaars) {
+    const num = (locker?.aadhaarNumber || '').trim();
+    const dateVal = locker?.depositDate || locker?.pickupDate || '';
+    if (!num || !dateVal) return;
+    const list = [...existingAadhaars];
+    await this.upsertAadhaarDate(num, 'pacDate', dateVal, list);
+  },
+
+  async syncAllExisting(tickets, lockers, existingAadhaars) {
+    const list = [...existingAadhaars];
+    for (const t of tickets) {
+      await this.syncAadhaarFromTicket(t, list);
+    }
+    for (const l of lockers) {
+      await this.syncAadhaarFromLocker(l, list);
     }
   },
 

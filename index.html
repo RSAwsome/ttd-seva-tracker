@@ -22,10 +22,10 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" />
 
   <!-- Stylesheets (replicated from arpnotifier) -->
-  <link rel="stylesheet" href="css/themes.css?v=1.3.0" />
-  <link rel="stylesheet" href="css/main.css?v=1.3.0" />
-  <link rel="stylesheet" href="css/animations.css?v=1.3.0" />
-  <link rel="stylesheet" href="css/ttd.css?v=1.3.0" />
+  <link rel="stylesheet" href="css/themes.css?v=1.4.0" />
+  <link rel="stylesheet" href="css/main.css?v=1.4.0" />
+  <link rel="stylesheet" href="css/animations.css?v=1.4.0" />
+  <link rel="stylesheet" href="css/ttd.css?v=1.4.0" />
   <style>
     #ttd-splash{position:fixed;inset:0;z-index:9999;background:#080812;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity .6s ease,visibility .6s}
     #ttd-splash.splash-hide{opacity:0;visibility:hidden;pointer-events:none}
@@ -34,6 +34,7 @@
   </style>
 </head>
 <body>
+<audio id="om-audio" src="icons/om.wav" preload="auto" playsinline></audio>
 <!-- ═══ LORD VENKATESWARA SWAMY SPLASH ANIMATION ═══ -->
 <div id="ttd-splash" aria-hidden="true">
   <div class="splash-aura"></div>
@@ -59,6 +60,7 @@
       </div>
     </div>
     <div class="top-nav-right">
+      <button id="om-sound-btn" class="icon-btn" title="Play Om Sound" aria-label="Play Om Sound">🔊</button>
       <button id="install-btn" class="icon-btn hidden" title="Install App" aria-label="Install App">📲</button>
       <button id="theme-toggle" class="icon-btn" title="Toggle Theme" aria-label="Toggle Theme">☀️</button>
       <button id="settings-btn" class="icon-btn" title="Settings" aria-label="Settings">⚙️</button>
@@ -141,11 +143,12 @@
     <section id="tab-aadhaar" class="tab-panel" role="tabpanel">
       <div class="stack stack-md">
         <div class="ttd-box-accent text-xs text-secondary">
-          <strong class="text-primary">🛡️ Unlinked Aadhaar Tracker:</strong> Stores Aadhaar numbers only (no names or mobile numbers). Auto-calculates <strong class="text-accent">P Open (+31d)</strong>, <strong class="text-accent">A Open (+120d)</strong>, and <strong class="text-accent">S Open (+31d)</strong>.
+          <strong class="text-primary">🪪 Aadhaar Cooling-Off Tracker:</strong> Auto-syncs Aadhaar dates from Tab 1 &amp; Tab 2 (<strong class="text-accent">S Open +31d</strong>, <strong class="text-accent">V Open +31d</strong>, <strong class="text-accent">A Open +120d</strong>, <strong class="text-accent">P Open +31d</strong>). Names stay local to this tab only.
         </div>
 
         <div class="row row-gap-sm">
           <input type="text" id="aadhaar-search" class="input-field font-mono" placeholder="Search Aadhaar digits..." style="flex:1;" />
+          <button type="button" id="sync-aadhaar-btn" class="btn btn-secondary btn-sm" style="white-space:nowrap;" title="Sync from Tab 1 & 2">↻ Sync</button>
           <button type="button" id="add-aadhaar-btn" class="btn btn-primary btn-sm" style="white-space:nowrap;">+ Aadhaar</button>
         </div>
 
@@ -356,8 +359,8 @@
             <input type="text" id="locker-no" class="input-field" placeholder="L-104" />
           </div>
           <div class="input-group">
-            <label class="input-label">Token / Receipt</label>
-            <input type="text" id="locker-token" class="input-field" placeholder="TK-882" />
+            <label class="input-label">Aadhaar Number</label>
+            <input type="text" id="locker-aadhaar" class="input-field font-mono" placeholder="Aadhaar / Last 4" />
           </div>
         </div>
         <div class="ttd-grid-2">
@@ -405,26 +408,42 @@
 
   <!-- Aadhaar Modal -->
   <div id="aadhaar-modal" class="modal-overlay" role="dialog" aria-modal="true">
-    <div class="modal-sheet">
+    <div class="modal-sheet" style="max-height:90dvh;overflow-y:auto;">
       <div class="modal-handle"></div>
       <div class="row row-between mb-4">
-        <h2 class="text-lg font-bold" id="aadhaar-modal-title">Add Aadhaar (Unlinked)</h2>
+        <h2 class="text-lg font-bold" id="aadhaar-modal-title">Add Aadhaar</h2>
         <button type="button" class="icon-btn" onclick="AppUI.closeModal('aadhaar-modal')">✕</button>
       </div>
       <form id="aadhaar-form" class="stack stack-md">
         <input type="hidden" id="aadhaar-edit-id" value="" />
-        <div class="input-group">
-          <label class="input-label">Aadhaar Number *</label>
-          <input type="text" id="aadhaar-number" class="input-field font-mono" placeholder="e.g. 731857119145 or 8503" required />
+        <div class="ttd-grid-2">
+          <div class="input-group">
+            <label class="input-label">Aadhaar Number *</label>
+            <input type="text" id="aadhaar-number" class="input-field font-mono" placeholder="e.g. 731857119145" required />
+          </div>
+          <div class="input-group">
+            <label class="input-label">Name (Optional)</label>
+            <input type="text" id="aadhaar-label-name" class="input-field" placeholder="Add name..." />
+          </div>
         </div>
         <div class="ttd-grid-2" style="align-items:end;">
           <div class="input-group">
-            <label class="input-label">PAC Date</label>
-            <input type="date" id="aadhaar-pac" class="input-field" />
+            <label class="input-label">SD Date (300₹)</label>
+            <input type="date" id="aadhaar-sd" class="input-field" />
           </div>
           <div class="ttd-box-accent">
-            <div class="text-xs font-bold text-accent">P Open (+31d)</div>
-            <div class="text-xs font-bold text-primary" id="preview-p-open">—</div>
+            <div class="text-xs font-bold text-accent">S Open (+31d)</div>
+            <div class="text-xs font-bold text-primary" id="preview-s-open">—</div>
+          </div>
+        </div>
+        <div class="ttd-grid-2" style="align-items:end;">
+          <div class="input-group">
+            <label class="input-label">V Seva Date</label>
+            <input type="date" id="aadhaar-vseva" class="input-field" />
+          </div>
+          <div class="ttd-box-accent">
+            <div class="text-xs font-bold text-accent">V Open (+31d)</div>
+            <div class="text-xs font-bold text-primary" id="preview-v-open">—</div>
           </div>
         </div>
         <div class="ttd-grid-2" style="align-items:end;">
@@ -439,12 +458,12 @@
         </div>
         <div class="ttd-grid-2" style="align-items:end;">
           <div class="input-group">
-            <label class="input-label">SD Date (300₹)</label>
-            <input type="date" id="aadhaar-sd" class="input-field" />
+            <label class="input-label">PAC Date</label>
+            <input type="date" id="aadhaar-pac" class="input-field" />
           </div>
           <div class="ttd-box-accent">
-            <div class="text-xs font-bold text-accent">S Open (+31d)</div>
-            <div class="text-xs font-bold text-primary" id="preview-s-open">—</div>
+            <div class="text-xs font-bold text-accent">P Open (+31d)</div>
+            <div class="text-xs font-bold text-primary" id="preview-p-open">—</div>
           </div>
         </div>
         <div class="ttd-grid-2">
@@ -478,8 +497,8 @@
 
 </div>
 
-<script src="js/firebase-config.js?v=1.3.0"></script>
-<script src="js/ttd-data.js?v=1.3.0"></script>
-<script src="js/app.js?v=1.3.0"></script>
+<script src="js/firebase-config.js?v=1.4.0"></script>
+<script src="js/ttd-data.js?v=1.4.0"></script>
+<script src="js/app.js?v=1.4.0"></script>
 </body>
 </html>

@@ -60,72 +60,53 @@ window.AppUI = {
   }
 };
 
-// ── Gentle Temple Om Sound (Web Audio API, 136.1 Hz) ──
-function playOmSplashSound() {
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) return;
-
-  let ctx;
-  try {
-    ctx = new AudioCtx();
-  } catch {
+// ── Gentle Temple Om Sound (HTML5 Audio + Web Audio Fallback) ──
+function playOmSplashSound(forceFromTap = false) {
+  const audio = document.getElementById('om-audio');
+  if (audio) {
+    audio.currentTime = 0;
+    audio.volume = 0.85;
+    const p = audio.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        if (!forceFromTap) {
+          const unlock = () => {
+            audio.currentTime = 0;
+            audio.play().catch(() => {});
+            document.removeEventListener('touchstart', unlock);
+            document.removeEventListener('pointerdown', unlock);
+          };
+          document.addEventListener('touchstart', unlock, { once: true });
+          document.addEventListener('pointerdown', unlock, { once: true });
+        }
+      });
+    }
     return;
   }
 
-  const triggerTone = () => {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+  try {
+    const ctx = new AudioCtx();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     const now = ctx.currentTime;
-    const duration = 1.9;
-
     const master = ctx.createGain();
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(520, now);
-
-    // Smooth fade-in and fade-out envelope
     master.gain.setValueAtTime(0.0001, now);
-    master.gain.exponentialRampToValueAtTime(0.18, now + 0.45);
-    master.gain.setValueAtTime(0.18, now + 1.15);
-    master.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-    filter.connect(master);
+    master.gain.exponentialRampToValueAtTime(0.2, now + 0.4);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + 1.9);
     master.connect(ctx.destination);
-
-    // 136.1 Hz (Om frequency) + warm harmonics
-    const freqs = [
-      { f: 136.1, type: 'sine', gain: 0.7 },
-      { f: 272.2, type: 'sine', gain: 0.22 },
-      { f: 408.3, type: 'triangle', gain: 0.08 }
-    ];
-
-    freqs.forEach(({ f, type, gain }) => {
+    [136.1, 272.2, 408.3].forEach((f, idx) => {
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
-      osc.type = type;
+      osc.type = idx === 2 ? 'triangle' : 'sine';
       osc.frequency.setValueAtTime(f, now);
-      g.gain.setValueAtTime(gain, now);
+      g.gain.setValueAtTime(idx === 0 ? 0.65 : idx === 1 ? 0.25 : 0.1, now);
       osc.connect(g);
-      g.connect(filter);
+      g.connect(master);
       osc.start(now);
-      osc.stop(now + duration + 0.05);
+      osc.stop(now + 1.95);
     });
-
-    setTimeout(() => ctx.close().catch(() => {}), (duration + 0.2) * 1000);
-  };
-
-  if (ctx.state === 'suspended') {
-    ctx.resume().then(triggerTone).catch(() => {
-      // Fallback: play softly on first touch if browser blocks autoplay
-      const unlock = () => {
-        ctx.resume().then(triggerTone).catch(() => {});
-        document.removeEventListener('touchstart', unlock);
-        document.removeEventListener('pointerdown', unlock);
-      };
-      document.addEventListener('touchstart', unlock, { once: true });
-      document.addEventListener('pointerdown', unlock, { once: true });
-    });
-  } else {
-    triggerTone();
-  }
+  } catch {}
 }
 
 // ── Init ──
@@ -232,7 +213,8 @@ function bindEvents() {
     });
   });
 
-  // Settings
+  // Settings & Om Sound
+  document.getElementById('om-sound-btn')?.addEventListener('click', () => playOmSplashSound(true));
   document.getElementById('settings-btn')?.addEventListener('click', () => AppUI.openModal('settings-modal'));
   document.getElementById('seed-sample-btn')?.addEventListener('click', async () => {
     try {
@@ -343,9 +325,13 @@ function bindEvents() {
   });
 
   // Aadhaar controls
+  document.getElementById('sync-aadhaar-btn')?.addEventListener('click', async () => {
+    await TtdService.syncAllExisting(AppState.tickets, AppState.lockers, AppState.aadhaars);
+    AppUI.toast('Synced Aadhaar dates from Tab 1 & 2');
+  });
   document.getElementById('add-aadhaar-btn')?.addEventListener('click', () => openAadhaarModal(null));
   document.getElementById('aadhaar-form')?.addEventListener('submit', handleAadhaarSubmit);
-  ['aadhaar-pac', 'aadhaar-arjitha', 'aadhaar-sd'].forEach((id) => {
+  ['aadhaar-sd', 'aadhaar-vseva', 'aadhaar-arjitha', 'aadhaar-pac'].forEach((id) => {
     document.getElementById(id)?.addEventListener('change', updateAadhaarPreview);
   });
 }
@@ -805,6 +791,7 @@ async function handleTicketSubmit(e) {
   } else {
     await TtdCloud.add('tickets', payload);
   }
+  await TtdService.syncAadhaarFromTicket(payload, AppState.aadhaars);
   AppUI.closeModal('ticket-modal');
   AppUI.toast(id ? 'Ticket updated' : 'Ticket saved');
 }
@@ -846,7 +833,7 @@ function renderLockers() {
           <div class="text-base font-extrabold text-primary">${TtdUtils.esc(l.pacLocation)}</div>
           <div class="ttd-grid-2">
             <div class="ttd-box"><div class="text-xs text-muted">Locker</div><div class="text-sm font-bold font-mono">${TtdUtils.esc(l.lockerNo || '—')}</div></div>
-            <div class="ttd-box"><div class="text-xs text-muted">Token</div><div class="text-sm font-bold font-mono">${TtdUtils.esc(l.tokenNo || '—')}</div></div>
+            <div class="ttd-box"><div class="text-xs text-muted">Aadhaar</div><div class="text-sm font-bold font-mono">${TtdUtils.esc(l.aadhaarNumber || l.tokenNo || '—')}</div></div>
           </div>
           ${l.depositDate ? `<div class="text-xs text-secondary">🕒 Deposited: ${TtdUtils.formatDateTime(l.depositDate, l.depositTime)}</div>` : ''}
           ${l.pickupDate ? `<div class="text-xs text-accent">🕒 Pickup: ${TtdUtils.formatDateTime(l.pickupDate, l.pickupTime)}</div>` : ''}
@@ -890,7 +877,7 @@ function openLockerModal(locker) {
   document.getElementById('locker-modal-title').textContent = locker ? 'Edit PAC Locker' : 'Add PAC Locker';
   document.getElementById('locker-location').value = locker?.pacLocation || 'PAC-1 (Near CRO)';
   document.getElementById('locker-no').value = locker?.lockerNo || '';
-  document.getElementById('locker-token').value = locker?.tokenNo || '';
+  document.getElementById('locker-aadhaar').value = locker?.aadhaarNumber || locker?.tokenNo || '';
   document.getElementById('locker-dep-date').value = locker?.depositDate || '';
   document.getElementById('locker-dep-time').value = locker?.depositTime || '';
   document.getElementById('locker-pick-date').value = locker?.pickupDate || '';
@@ -919,7 +906,7 @@ async function handleLockerSubmit(e) {
   const payload = {
     pacLocation: document.getElementById('locker-location').value.trim(),
     lockerNo: document.getElementById('locker-no').value.trim(),
-    tokenNo: document.getElementById('locker-token').value.trim(),
+    aadhaarNumber: document.getElementById('locker-aadhaar').value.trim(),
     depositDate: document.getElementById('locker-dep-date').value,
     depositTime: document.getElementById('locker-dep-time').value,
     pickupDate: document.getElementById('locker-pick-date').value,
@@ -930,23 +917,28 @@ async function handleLockerSubmit(e) {
   };
   if (id) await TtdCloud.update('lockers', id, payload);
   else await TtdCloud.add('lockers', payload);
+  await TtdService.syncAadhaarFromLocker(payload, AppState.aadhaars);
   AppUI.closeModal('locker-modal');
   AppUI.toast(id ? 'Locker updated' : 'Locker saved');
 }
 
-// ── Render & Modals: Aadhaar (Unlinked 3+3) ──
+// ── Render & Modals: Aadhaar (Unlinked 4+4: SD, VSeva, Arjitha, PAC) ──
 function renderAadhaars() {
   const container = document.getElementById('aadhaar-table-container');
   const q = AppState.aadhaarSearch.trim().toLowerCase();
   const list = q
-    ? AppState.aadhaars.filter((a) => a.aadhaarNumber.toLowerCase().includes(q))
+    ? AppState.aadhaars.filter(
+        (a) =>
+          a.aadhaarNumber.toLowerCase().includes(q) ||
+          (a.labelName || '').toLowerCase().includes(q)
+      )
     : AppState.aadhaars;
 
   if (!list.length) {
     container.innerHTML = `
       <div class="glass-card" style="padding:28px;text-align:center;border-radius:16px;">
         <div class="text-sm font-bold text-secondary">No Aadhaar entries yet</div>
-        <div class="text-xs text-muted mt-1">Tap + Aadhaar to track PAC, Arjitha & SD cooling-off dates.</div>
+        <div class="text-xs text-muted mt-1">Add tickets/lockers or tap ↻ Sync / + Aadhaar.</div>
       </div>`;
     return;
   }
@@ -965,12 +957,14 @@ function renderAadhaars() {
         <thead>
           <tr>
             <th class="sticky-col">Aadhaar</th>
-            <th>PAC</th>
-            <th style="color:var(--accent2);">P Open (+31d)</th>
-            <th>Arjitha</th>
-            <th style="color:var(--accent2);">A Open (+120d)</th>
             <th>SD</th>
             <th style="color:var(--accent2);">S Open (+31d)</th>
+            <th>V Seva</th>
+            <th style="color:var(--accent2);">V Open (+31d)</th>
+            <th>Arjitha</th>
+            <th style="color:var(--accent2);">A Open (+120d)</th>
+            <th>PAC</th>
+            <th style="color:var(--accent2);">P Open (+31d)</th>
             <th style="text-align:right;">Actions</th>
           </tr>
         </thead>
@@ -980,13 +974,20 @@ function renderAadhaars() {
               const o = TtdUtils.computeCoolingOpenDates(a);
               return `
               <tr>
-                <td class="sticky-col font-mono font-bold text-primary">${TtdUtils.esc(a.aadhaarNumber)}</td>
-                <td class="text-secondary">${TtdUtils.formatShortDate(a.pacDate)}</td>
-                <td>${cell(a.pacDate, o.pOpen)}</td>
-                <td class="text-secondary">${TtdUtils.formatShortDate(a.arjithaDate)}</td>
-                <td>${cell(a.arjithaDate, o.aOpen)}</td>
+                <td class="sticky-col">
+                  <div class="font-mono font-bold text-primary">${TtdUtils.esc(a.aadhaarNumber)}</div>
+                  <div data-edit-aadhaar="${TtdUtils.esc(a.id)}" style="font-size:11px;cursor:pointer;margin-top:2px;${
+                    a.labelName ? 'color:var(--accent2);font-weight:600;' : 'color:var(--text-muted);font-style:italic;'
+                  }">${a.labelName ? TtdUtils.esc(a.labelName) : '+ Add name'}</div>
+                </td>
                 <td class="text-secondary">${TtdUtils.formatShortDate(a.sdDate)}</td>
                 <td>${cell(a.sdDate, o.sOpen)}</td>
+                <td class="text-secondary">${TtdUtils.formatShortDate(a.vsevaDate)}</td>
+                <td>${cell(a.vsevaDate, o.vOpen)}</td>
+                <td class="text-secondary">${TtdUtils.formatShortDate(a.arjithaDate)}</td>
+                <td>${cell(a.arjithaDate, o.aOpen)}</td>
+                <td class="text-secondary">${TtdUtils.formatShortDate(a.pacDate)}</td>
+                <td>${cell(a.pacDate, o.pOpen)}</td>
                 <td style="text-align:right;">
                   <button type="button" class="icon-btn" data-edit-aadhaar="${TtdUtils.esc(a.id)}">✏️</button>
                   <button type="button" class="icon-btn" data-del-aadhaar="${TtdUtils.esc(a.id)}">🗑️</button>
@@ -1016,24 +1017,28 @@ function renderAadhaars() {
 
 function openAadhaarModal(item) {
   document.getElementById('aadhaar-edit-id').value = item?.id || '';
-  document.getElementById('aadhaar-modal-title').textContent = item ? 'Edit Aadhaar Dates' : 'Add Aadhaar (Unlinked)';
+  document.getElementById('aadhaar-modal-title').textContent = item ? 'Edit Aadhaar' : 'Add Aadhaar';
   document.getElementById('aadhaar-number').value = item?.aadhaarNumber || '';
-  document.getElementById('aadhaar-pac').value = item?.pacDate || '';
-  document.getElementById('aadhaar-arjitha').value = item?.arjithaDate || '';
+  document.getElementById('aadhaar-label-name').value = item?.labelName || '';
   document.getElementById('aadhaar-sd').value = item?.sdDate || '';
+  document.getElementById('aadhaar-vseva').value = item?.vsevaDate || '';
+  document.getElementById('aadhaar-arjitha').value = item?.arjithaDate || '';
+  document.getElementById('aadhaar-pac').value = item?.pacDate || '';
   updateAadhaarPreview();
   AppUI.openModal('aadhaar-modal');
 }
 
 function updateAadhaarPreview() {
   const o = TtdUtils.computeCoolingOpenDates({
-    pacDate: document.getElementById('aadhaar-pac').value,
+    sdDate: document.getElementById('aadhaar-sd').value,
+    vsevaDate: document.getElementById('aadhaar-vseva').value,
     arjithaDate: document.getElementById('aadhaar-arjitha').value,
-    sdDate: document.getElementById('aadhaar-sd').value
+    pacDate: document.getElementById('aadhaar-pac').value
   });
-  document.getElementById('preview-p-open').textContent = o.pOpen ? TtdUtils.formatShortDate(o.pOpen) : '—';
-  document.getElementById('preview-a-open').textContent = o.aOpen ? TtdUtils.formatShortDate(o.aOpen) : '—';
   document.getElementById('preview-s-open').textContent = o.sOpen ? TtdUtils.formatShortDate(o.sOpen) : '—';
+  document.getElementById('preview-v-open').textContent = o.vOpen ? TtdUtils.formatShortDate(o.vOpen) : '—';
+  document.getElementById('preview-a-open').textContent = o.aOpen ? TtdUtils.formatShortDate(o.aOpen) : '—';
+  document.getElementById('preview-p-open').textContent = o.pOpen ? TtdUtils.formatShortDate(o.pOpen) : '—';
 }
 
 async function handleAadhaarSubmit(e) {
@@ -1044,9 +1049,11 @@ async function handleAadhaarSubmit(e) {
       id,
       {
         aadhaarNumber: document.getElementById('aadhaar-number').value,
-        pacDate: document.getElementById('aadhaar-pac').value,
+        labelName: document.getElementById('aadhaar-label-name').value,
+        sdDate: document.getElementById('aadhaar-sd').value,
+        vsevaDate: document.getElementById('aadhaar-vseva').value,
         arjithaDate: document.getElementById('aadhaar-arjitha').value,
-        sdDate: document.getElementById('aadhaar-sd').value
+        pacDate: document.getElementById('aadhaar-pac').value
       },
       AppState.aadhaars
     );
