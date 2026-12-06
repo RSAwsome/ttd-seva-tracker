@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  base: '/ttd-seva-tracker/',
   plugins: [
     react(),
     VitePWA({
@@ -16,16 +17,17 @@ export default defineConfig({
         background_color: '#FDFBF7',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/',
+        scope: '/ttd-seva-tracker/',
+        start_url: '/ttd-seva-tracker/',
         icons: [
           {
-            src: '/icon-192.svg',
+            src: 'icon-192.svg',
             sizes: '192x192',
             type: 'image/svg+xml',
             purpose: 'any maskable'
           },
           {
-            src: '/icon-512.svg',
+            src: 'icon-512.svg',
             sizes: '512x512',
             type: 'image/svg+xml',
             purpose: 'any maskable'
