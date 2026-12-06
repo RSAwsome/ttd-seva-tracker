@@ -210,3 +210,108 @@
   box-shadow: var(--shadow-card);
   backdrop-filter: blur(16px);
 }
+
+/* ── Lord Venkateswara Swamy Opening Splash Animation ── */
+#ttd-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #080812;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.6s;
+}
+
+#ttd-splash.splash-hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash-aura {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.42) 0%, rgba(108, 99, 255, 0.18) 45%, transparent 72%);
+  filter: blur(18px);
+  animation: ttdAuraPulse 2.2s ease-in-out infinite;
+}
+
+.splash-portrait-wrap {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  border-radius: 36px;
+  overflow: hidden;
+  border: 2px solid rgba(251, 191, 36, 0.55);
+  box-shadow: 0 0 45px rgba(251, 191, 36, 0.35), 0 18px 40px rgba(0, 0, 0, 0.65);
+  animation: ttdPortraitEnter 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.splash-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: ttdSlowZoom 2.8s ease-out forwards;
+}
+
+.splash-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(255, 240, 180, 0.28) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: ttdShimmer 1.8s ease-in-out 0.3s forwards;
+}
+
+.splash-text-wrap {
+  position: relative;
+  margin-top: 22px;
+  text-align: center;
+  animation: ttdTextEnter 0.9s ease 0.25s both;
+}
+
+.splash-mantra {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #fbbf24;
+  margin-bottom: 4px;
+}
+
+.splash-app-name {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  background: linear-gradient(135deg, #ffffff 0%, #fde68a 55%, #a78bfa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@keyframes ttdAuraPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.75; }
+  50% { transform: scale(1.12); opacity: 1; }
+}
+
+@keyframes ttdPortraitEnter {
+  from { opacity: 0; transform: scale(0.84) translateY(16px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes ttdSlowZoom {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+
+@keyframes ttdShimmer {
+  to { transform: translateX(120%); }
+}
+
+@keyframes ttdTextEnter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}

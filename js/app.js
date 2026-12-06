@@ -62,6 +62,14 @@ window.AppUI = {
 
 // ── Init ──
 document.addEventListener('DOMContentLoaded', async () => {
+  // Smoothly dismiss Lord Venkateswara Swamy opening splash
+  const splash = document.getElementById('ttd-splash');
+  if (splash) {
+    const hideSplash = () => splash.classList.add('splash-hide');
+    setTimeout(hideSplash, 1750);
+    splash.addEventListener('click', hideSplash);
+  }
+
   initTheme();
   initNav();
   initPWA();

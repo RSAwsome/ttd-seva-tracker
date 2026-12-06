@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ttd-seva-tracker-v1.1.0';
+const CACHE_NAME = 'ttd-seva-tracker-v1.2.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -11,7 +11,8 @@ const STATIC_ASSETS = [
   './js/ttd-data.js',
   './js/app.js',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './icons/splash-venkateswara.jpg'
 ];
 
 self.addEventListener('install', (event) => {
