@@ -20,7 +20,7 @@ const PAC_LOCATIONS = [
 ];
 
 export default function PacLockerTab({ lockers, logins }) {
-  const [filter, setFilter] = useState('active'); // 'active' | 'collected' | 'all'
+  const [filter, setFilter] = useState('active');
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
 
@@ -120,10 +120,10 @@ export default function PacLockerTab({ lockers, logins }) {
               key={f.id}
               type="button"
               onClick={() => setFilter(f.id)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold border ${
+              className={`px-3 py-1.5 rounded-full text-xs font-bold border transition ${
                 filter === f.id
-                  ? 'bg-temple-maroon text-white border-temple-maroon'
-                  : 'bg-white text-stone-700 border-stone-300'
+                  ? 'bg-[#6c63ff] text-white border-[#6c63ff]'
+                  : 'bg-white/[0.05] text-[#c4c4d4] border-white/10'
               }`}
             >
               {f.label}
@@ -134,19 +134,19 @@ export default function PacLockerTab({ lockers, logins }) {
         <button
           type="button"
           onClick={() => openModal(null)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-temple-maroon text-white text-xs font-bold shadow-sm"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#6c63ff] to-[#818cf8] text-white text-xs font-bold shadow-lg shadow-[#6c63ff]/25"
         >
           <Plus className="w-4 h-4" /> Locker
         </button>
       </div>
 
       {visibleLockers.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center space-y-2">
-          <Lock className="w-8 h-8 mx-auto text-stone-300" />
-          <p className="text-sm font-semibold text-stone-600">
+        <div className="glass-card rounded-2xl border-dashed p-8 text-center space-y-2">
+          <Lock className="w-8 h-8 mx-auto text-[#7a7a9a]" />
+          <p className="text-sm font-semibold text-[#c4c4d4]">
             No PAC lockers in this view.
           </p>
-          <p className="text-xs text-stone-500">
+          <p className="text-xs text-[#7a7a9a]">
             Track PAC-1/2/3 locker numbers, cloakroom tokens & pickup times.
           </p>
         </div>
@@ -157,8 +157,8 @@ export default function PacLockerTab({ lockers, logins }) {
             return (
               <div
                 key={locker.id}
-                className={`rounded-2xl border bg-white p-4 shadow-xs space-y-2.5 ${
-                  isActive ? 'border-amber-300' : 'border-stone-200 opacity-80'
+                className={`glass-card rounded-2xl p-4 shadow-lg space-y-2.5 ${
+                  isActive ? 'border-amber-400/35' : 'opacity-80'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -167,19 +167,19 @@ export default function PacLockerTab({ lockers, logins }) {
                       <span
                         className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                           isActive
-                            ? 'bg-amber-100 text-amber-900'
-                            : 'bg-emerald-100 text-emerald-800'
+                            ? 'bg-amber-500/20 text-amber-300 border border-amber-400/30'
+                            : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
                         }`}
                       >
                         {isActive ? 'Active / Deposited' : 'Collected'}
                       </span>
                       {locker.linkedMobile && (
-                        <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-100 text-stone-700">
+                        <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/10 text-[#c4c4d4]">
                           {locker.linkedMobile}
                         </span>
                       )}
                     </div>
-                    <h3 className="text-base font-extrabold text-stone-900 mt-1">
+                    <h3 className="text-base font-extrabold text-white mt-1.5">
                       {locker.pacLocation}
                     </h3>
                   </div>
@@ -188,14 +188,14 @@ export default function PacLockerTab({ lockers, logins }) {
                     <button
                       type="button"
                       onClick={() => openModal(locker)}
-                      className="p-2 rounded-xl text-stone-500 hover:bg-stone-100"
+                      className="p-2 rounded-xl text-[#c4c4d4] hover:bg-white/10"
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(locker)}
-                      className="p-2 rounded-xl text-red-500 hover:bg-red-50"
+                      className="p-2 rounded-xl text-red-400 hover:bg-red-500/15"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -203,45 +203,45 @@ export default function PacLockerTab({ lockers, logins }) {
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="rounded-xl bg-stone-50 px-3 py-2">
-                    <div className="text-[10px] uppercase font-bold text-stone-400">
+                  <div className="rounded-xl bg-white/[0.05] border border-white/10 px-3 py-2">
+                    <div className="text-[10px] uppercase font-bold text-[#7a7a9a]">
                       Locker No
                     </div>
-                    <div className="font-bold text-stone-900">
+                    <div className="font-bold text-white font-mono">
                       {locker.lockerNo || '—'}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-stone-50 px-3 py-2">
-                    <div className="text-[10px] uppercase font-bold text-stone-400">
+                  <div className="rounded-xl bg-white/[0.05] border border-white/10 px-3 py-2">
+                    <div className="text-[10px] uppercase font-bold text-[#7a7a9a]">
                       Token / Receipt
                     </div>
-                    <div className="font-bold text-stone-900">
+                    <div className="font-bold text-white font-mono">
                       {locker.tokenNo || '—'}
                     </div>
                   </div>
                 </div>
 
-                <div className="text-xs text-stone-600 space-y-1">
+                <div className="text-xs text-[#c4c4d4] space-y-1">
                   {locker.depositDate && (
                     <div className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-stone-400" />
+                      <Clock className="w-3.5 h-3.5 text-[#7a7a9a]" />
                       <span>
-                        <span className="font-semibold">Deposited:</span>{' '}
+                        <span className="font-semibold text-white">Deposited:</span>{' '}
                         {formatDateTime(locker.depositDate, locker.depositTime)}
                       </span>
                     </div>
                   )}
                   {locker.pickupDate && (
                     <div className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-temple-maroon" />
+                      <Clock className="w-3.5 h-3.5 text-[#a78bfa]" />
                       <span>
-                        <span className="font-semibold">Pickup:</span>{' '}
+                        <span className="font-semibold text-white">Pickup:</span>{' '}
                         {formatDateTime(locker.pickupDate, locker.pickupTime)}
                       </span>
                     </div>
                   )}
                   {locker.itemsNote && (
-                    <div className="text-stone-500 italic">{locker.itemsNote}</div>
+                    <div className="text-[#7a7a9a] italic">{locker.itemsNote}</div>
                   )}
                 </div>
 
@@ -250,8 +250,8 @@ export default function PacLockerTab({ lockers, logins }) {
                   onClick={() => toggleStatus(locker)}
                   className={`w-full py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border transition ${
                     isActive
-                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200 active:bg-emerald-100'
-                      : 'bg-stone-100 text-stone-700 border-stone-200'
+                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30 active:bg-emerald-500/25'
+                      : 'bg-white/[0.05] text-[#c4c4d4] border-white/10'
                   }`}
                 >
                   <CheckCircle2 className="w-4 h-4" />
@@ -265,16 +265,16 @@ export default function PacLockerTab({ lockers, logins }) {
 
       {/* Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs">
-          <div className="w-full max-w-lg max-h-[90dvh] flex flex-col bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200 bg-temple-ivory">
-              <h2 className="text-lg font-bold text-temple-maroon">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm">
+          <div className="w-full max-w-lg max-h-[90dvh] flex flex-col glass-modal rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
+              <h2 className="text-lg font-bold text-white">
                 {editing ? 'Edit PAC Locker' : 'Add PAC Locker'}
               </h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-2 rounded-full text-stone-500 hover:bg-stone-200"
+                className="p-2 rounded-full text-[#c4c4d4] hover:bg-white/10"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -282,7 +282,7 @@ export default function PacLockerTab({ lockers, logins }) {
 
             <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-4">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#c4c4d4] mb-1.5">
                   PAC Location
                 </label>
                 <div className="flex flex-wrap gap-1.5 mb-2">
@@ -293,8 +293,8 @@ export default function PacLockerTab({ lockers, logins }) {
                       onClick={() => setPacLocation(loc)}
                       className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${
                         pacLocation === loc
-                          ? 'bg-temple-maroon text-white border-temple-maroon'
-                          : 'bg-white text-stone-700 border-stone-300'
+                          ? 'bg-[#6c63ff] text-white border-[#6c63ff]'
+                          : 'bg-white/[0.05] text-[#c4c4d4] border-white/15'
                       }`}
                     >
                       {loc}
@@ -305,14 +305,14 @@ export default function PacLockerTab({ lockers, logins }) {
                   type="text"
                   value={pacLocation}
                   onChange={(e) => setPacLocation(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm"
+                  className="w-full px-3 py-2.5 rounded-xl glass-input text-sm"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
                     Locker Number
                   </label>
                   <input
@@ -320,11 +320,11 @@ export default function PacLockerTab({ lockers, logins }) {
                     value={lockerNo}
                     onChange={(e) => setLockerNo(e.target.value)}
                     placeholder="e.g. L-104"
-                    className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm"
+                    className="w-full px-3 py-2.5 rounded-xl glass-input text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
                     Token / Receipt No
                   </label>
                   <input
@@ -332,67 +332,67 @@ export default function PacLockerTab({ lockers, logins }) {
                     value={tokenNo}
                     onChange={(e) => setTokenNo(e.target.value)}
                     placeholder="e.g. TK-882"
-                    className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm"
+                    className="w-full px-3 py-2.5 rounded-xl glass-input text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
                     Deposit Date
                   </label>
                   <input
                     type="date"
                     value={depositDate}
                     onChange={(e) => setDepositDate(e.target.value)}
-                    className="w-full px-2.5 py-2.5 rounded-xl border border-stone-300 text-sm"
+                    className="w-full px-2.5 py-2.5 rounded-xl glass-input text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
                     Deposit Time
                   </label>
                   <input
                     type="time"
                     value={depositTime}
                     onChange={(e) => setDepositTime(e.target.value)}
-                    className="w-full px-2.5 py-2.5 rounded-xl border border-stone-300 text-sm"
+                    className="w-full px-2.5 py-2.5 rounded-xl glass-input text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
                     Expected Pickup Date
                   </label>
                   <input
                     type="date"
                     value={pickupDate}
                     onChange={(e) => setPickupDate(e.target.value)}
-                    className="w-full px-2.5 py-2.5 rounded-xl border border-stone-300 text-sm"
+                    className="w-full px-2.5 py-2.5 rounded-xl glass-input text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
                     Pickup Time
                   </label>
                   <input
                     type="time"
                     value={pickupTime}
                     onChange={(e) => setPickupTime(e.target.value)}
-                    className="w-full px-2.5 py-2.5 rounded-xl border border-stone-300 text-sm"
+                    className="w-full px-2.5 py-2.5 rounded-xl glass-input text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
                     Linked Login (Optional)
                   </label>
                   <select
                     value={linkedMobile}
                     onChange={(e) => setLinkedMobile(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white"
+                    className="w-full px-3 py-2.5 rounded-xl glass-input text-sm bg-[#14142a]"
                   >
                     <option value="">None</option>
                     {logins.map((l) => (
@@ -403,13 +403,13 @@ export default function PacLockerTab({ lockers, logins }) {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
                     Status
                   </label>
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white"
+                    className="w-full px-3 py-2.5 rounded-xl glass-input text-sm bg-[#14142a]"
                   >
                     <option value="active">Active / Deposited</option>
                     <option value="collected">Collected</option>
@@ -418,7 +418,7 @@ export default function PacLockerTab({ lockers, logins }) {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+                <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
                   Items & Notes
                 </label>
                 <input
@@ -426,7 +426,7 @@ export default function PacLockerTab({ lockers, logins }) {
                   value={itemsNote}
                   onChange={(e) => setItemsNote(e.target.value)}
                   placeholder="e.g. 2 bags (no cash/valuables)"
-                  className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm"
+                  className="w-full px-3 py-2.5 rounded-xl glass-input text-sm"
                 />
               </div>
 
@@ -434,14 +434,14 @@ export default function PacLockerTab({ lockers, logins }) {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="flex-1 py-3 rounded-xl border border-stone-300 font-semibold text-stone-700"
+                  className="flex-1 py-3 rounded-xl border border-white/15 font-semibold text-[#c4c4d4]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 py-3 rounded-xl bg-temple-maroon text-white font-semibold"
+                  className="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#6c63ff] to-[#818cf8] text-white font-semibold shadow-lg shadow-[#6c63ff]/25"
                 >
                   {saving ? 'Saving...' : 'Save Locker'}
                 </button>

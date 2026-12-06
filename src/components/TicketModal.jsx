@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Plus, Trash2, Train, BedDouble, Calendar, Users } from 'lucide-react';
 
 const EMPTY_TRAIN = {
-  status: 'no', // 'yes' | 'no' | 'cancelled'
+  status: 'no',
   date: '',
   trainName: '',
   passengerName: '',
@@ -29,13 +29,13 @@ function TrainFormSection({ title, leg, onChange }) {
   const update = (field, val) => onChange({ ...leg, [field]: val });
 
   return (
-    <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-3 space-y-3">
+    <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3 space-y-3">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-stone-700">
-          <Train className="w-4 h-4 text-temple-maroon" />
+        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#c4c4d4]">
+          <Train className="w-4 h-4 text-[#a78bfa]" />
           {title}
         </div>
-        <div className="flex rounded-lg bg-stone-200 p-0.5 text-xs font-semibold">
+        <div className="flex rounded-lg bg-white/10 p-0.5 text-xs font-semibold">
           {[
             { id: 'yes', label: 'Booked' },
             { id: 'no', label: 'No' },
@@ -47,8 +47,8 @@ function TrainFormSection({ title, leg, onChange }) {
               onClick={() => update('status', opt.id)}
               className={`px-2.5 py-1 rounded-md transition ${
                 leg.status === opt.id
-                  ? 'bg-white text-temple-maroon shadow-xs'
-                  : 'text-stone-600'
+                  ? 'bg-[#6c63ff] text-white shadow-xs'
+                  : 'text-[#c4c4d4]'
               }`}
             >
               {opt.label}
@@ -59,14 +59,14 @@ function TrainFormSection({ title, leg, onChange }) {
 
       {leg.status === 'no' && (
         <div>
-          <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+          <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
             Booking When? (Target Booking Date)
           </label>
           <input
             type="date"
             value={leg.bookingWhenDate || ''}
             onChange={(e) => update('bookingWhenDate', e.target.value)}
-            className="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white text-sm"
+            className="w-full px-3 py-2 rounded-lg glass-input text-sm"
           />
         </div>
       )}
@@ -74,18 +74,18 @@ function TrainFormSection({ title, leg, onChange }) {
       {leg.status === 'yes' && (
         <div className="grid grid-cols-2 gap-2.5">
           <div>
-            <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+            <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
               Train Date
             </label>
             <input
               type="date"
               value={leg.date || ''}
               onChange={(e) => update('date', e.target.value)}
-              className="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-sm"
+              className="w-full px-2.5 py-2 rounded-lg glass-input text-sm"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+            <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
               Train Name / No
             </label>
             <input
@@ -93,11 +93,11 @@ function TrainFormSection({ title, leg, onChange }) {
               value={leg.trainName || ''}
               onChange={(e) => update('trainName', e.target.value)}
               placeholder="Narayanadri"
-              className="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-sm"
+              className="w-full px-2.5 py-2 rounded-lg glass-input text-sm"
             />
           </div>
           <div className="col-span-2">
-            <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+            <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
               Passenger Name(s)
             </label>
             <input
@@ -105,11 +105,11 @@ function TrainFormSection({ title, leg, onChange }) {
               value={leg.passengerName || ''}
               onChange={(e) => update('passengerName', e.target.value)}
               placeholder="e.g. Ramsai, Murthy"
-              className="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-sm"
+              className="w-full px-2.5 py-2 rounded-lg glass-input text-sm"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+            <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
               Source (Src)
             </label>
             <input
@@ -117,11 +117,11 @@ function TrainFormSection({ title, leg, onChange }) {
               value={leg.src || ''}
               onChange={(e) => update('src', e.target.value)}
               placeholder="SC"
-              className="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-sm uppercase"
+              className="w-full px-2.5 py-2 rounded-lg glass-input text-sm uppercase"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+            <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
               Destination (Dest)
             </label>
             <input
@@ -129,11 +129,11 @@ function TrainFormSection({ title, leg, onChange }) {
               value={leg.dest || ''}
               onChange={(e) => update('dest', e.target.value)}
               placeholder="TPTY"
-              className="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-sm uppercase"
+              className="w-full px-2.5 py-2 rounded-lg glass-input text-sm uppercase"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+            <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
               Coach
             </label>
             <input
@@ -141,12 +141,12 @@ function TrainFormSection({ title, leg, onChange }) {
               value={leg.coach || ''}
               onChange={(e) => update('coach', e.target.value)}
               placeholder="B2"
-              className="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-sm uppercase"
+              className="w-full px-2.5 py-2 rounded-lg glass-input text-sm uppercase"
             />
           </div>
           <div className="grid grid-cols-2 gap-1.5">
             <div>
-              <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+              <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
                 Seat
               </label>
               <input
@@ -154,17 +154,17 @@ function TrainFormSection({ title, leg, onChange }) {
                 value={leg.seatNo || ''}
                 onChange={(e) => update('seatNo', e.target.value)}
                 placeholder="42"
-                className="w-full px-2 py-2 rounded-lg border border-stone-300 bg-white text-sm"
+                className="w-full px-2 py-2 rounded-lg glass-input text-sm"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+              <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
                 Berth
               </label>
               <select
                 value={leg.berth || ''}
                 onChange={(e) => update('berth', e.target.value)}
-                className="w-full px-1.5 py-2 rounded-lg border border-stone-300 bg-white text-sm"
+                className="w-full px-1.5 py-2 rounded-lg glass-input text-sm bg-[#14142a]"
               >
                 <option value="">—</option>
                 <option value="LB">LB</option>
@@ -176,7 +176,7 @@ function TrainFormSection({ title, leg, onChange }) {
             </div>
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+            <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
               PNR Number
             </label>
             <input
@@ -184,11 +184,11 @@ function TrainFormSection({ title, leg, onChange }) {
               value={leg.pnr || ''}
               onChange={(e) => update('pnr', e.target.value)}
               placeholder="10-digit PNR"
-              className="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-sm"
+              className="w-full px-2.5 py-2 rounded-lg glass-input text-sm font-mono"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+            <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
               Price (₹)
             </label>
             <input
@@ -196,7 +196,7 @@ function TrainFormSection({ title, leg, onChange }) {
               value={leg.price || ''}
               onChange={(e) => update('price', e.target.value)}
               placeholder="₹"
-              className="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-sm"
+              className="w-full px-2.5 py-2 rounded-lg glass-input text-sm"
             />
           </div>
         </div>
@@ -321,32 +321,30 @@ export default function TicketModal({ isOpen, onClose, onSave, initialData, logi
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs">
-      <div className="w-full max-w-lg max-h-[92dvh] flex flex-col bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200 bg-temple-ivory shrink-0">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm">
+      <div className="w-full max-w-lg max-h-[92dvh] flex flex-col glass-modal rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-white/10 shrink-0">
           <div>
-            <h2 className="text-lg font-bold text-temple-maroon">
+            <h2 className="text-lg font-bold text-white">
               {initialData ? 'Edit Ticket' : 'Add TTD Ticket'}
             </h2>
-            <p className="text-xs text-stone-500">
-              Login: <span className="font-semibold text-stone-800">{login?.mobileNumber}</span>
+            <p className="text-xs text-[#7a7a9a]">
+              Login: <span className="font-semibold text-[#a78bfa]">{login?.mobileNumber}</span>
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-full text-stone-500 hover:bg-stone-200"
+            className="p-2 rounded-full text-[#c4c4d4] hover:bg-white/10"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Scrollable Form Body */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-5">
           {/* Seva Type */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#c4c4d4] mb-2">
               Seva / Ticket Type
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -361,8 +359,8 @@ export default function TicketModal({ isOpen, onClose, onSave, initialData, logi
                   onClick={() => setSevaType(t.id)}
                   className={`py-2.5 px-2 rounded-xl text-xs font-bold border transition ${
                     sevaType === t.id
-                      ? 'bg-temple-maroon text-white border-temple-maroon shadow-sm'
-                      : 'bg-white text-stone-700 border-stone-300'
+                      ? 'bg-[#6c63ff] text-white border-[#6c63ff] shadow-md shadow-[#6c63ff]/25'
+                      : 'bg-white/[0.05] text-[#c4c4d4] border-white/10'
                   }`}
                 >
                   {t.label}
@@ -374,7 +372,7 @@ export default function TicketModal({ isOpen, onClose, onSave, initialData, logi
           {/* Seva Name & Status */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+              <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
                 Seva Name (Optional)
               </label>
               <input
@@ -388,17 +386,17 @@ export default function TicketModal({ isOpen, onClose, onSave, initialData, logi
                     ? 'e.g. Suprabhatam'
                     : 'e.g. Special Entry'
                 }
-                className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm"
+                className="w-full px-3 py-2.5 rounded-xl glass-input text-sm"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+              <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
                 Trip Status
               </label>
               <select
                 value={tripStatus}
                 onChange={(e) => setTripStatus(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white"
+                className="w-full px-3 py-2.5 rounded-xl glass-input text-sm bg-[#14142a]"
               >
                 <option value="upcoming">Upcoming</option>
                 <option value="completed">Completed</option>
@@ -410,14 +408,14 @@ export default function TicketModal({ isOpen, onClose, onSave, initialData, logi
           {/* Pilgrims */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-stone-600">
-                <Users className="w-4 h-4 text-temple-maroon" />
+              <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#c4c4d4]">
+                <Users className="w-4 h-4 text-[#a78bfa]" />
                 Pilgrims & Aadhaar
               </label>
               <button
                 type="button"
                 onClick={addPilgrim}
-                className="inline-flex items-center gap-1 text-xs font-bold text-temple-maroon px-2.5 py-1 rounded-lg bg-temple-goldLight"
+                className="inline-flex items-center gap-1 text-xs font-bold text-[#a78bfa] px-2.5 py-1 rounded-lg bg-[#6c63ff]/20 border border-[#6c63ff]/30"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Person
               </button>
@@ -430,20 +428,20 @@ export default function TicketModal({ isOpen, onClose, onSave, initialData, logi
                     value={p.name}
                     onChange={(e) => updatePilgrim(idx, 'name', e.target.value)}
                     placeholder="Name (e.g. Ramsai)"
-                    className="flex-1 px-3 py-2.5 rounded-xl border border-stone-300 text-sm"
+                    className="flex-1 px-3 py-2.5 rounded-xl glass-input text-sm"
                   />
                   <input
                     type="text"
                     value={p.aadhaar}
                     onChange={(e) => updatePilgrim(idx, 'aadhaar', e.target.value)}
                     placeholder="Aadhaar / Last 4"
-                    className="w-36 px-3 py-2.5 rounded-xl border border-stone-300 text-sm font-mono"
+                    className="w-36 px-3 py-2.5 rounded-xl glass-input text-sm font-mono"
                   />
                   {pilgrims.length > 1 && (
                     <button
                       type="button"
                       onClick={() => removePilgrim(idx)}
-                      className="p-2 text-red-500 hover:bg-red-50 rounded-lg"
+                      className="p-2 text-red-400 hover:bg-red-500/15 rounded-lg"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -455,23 +453,23 @@ export default function TicketModal({ isOpen, onClose, onSave, initialData, logi
 
           {/* Special Virtual Seva Toggle */}
           {sevaType === 'VIRTUAL_SEVA' && (
-            <div className="rounded-2xl border-2 border-purple-200 bg-purple-50/70 p-3.5 flex items-center justify-between gap-3">
+            <div className="rounded-2xl border border-purple-400/35 bg-purple-500/15 p-3.5 flex items-center justify-between gap-3">
               <div>
-                <div className="text-sm font-bold text-purple-950">
+                <div className="text-sm font-bold text-white">
                   300₹ Darshan Booked?
                 </div>
-                <div className="text-[11px] text-purple-700">
+                <div className="text-[11px] text-purple-200/80">
                   Only ask Date/Time, Accommodation & Trains if booked
                 </div>
               </div>
-              <div className="flex rounded-xl bg-purple-200/70 p-1 text-xs font-bold shrink-0">
+              <div className="flex rounded-xl bg-black/30 p-1 text-xs font-bold shrink-0">
                 <button
                   type="button"
                   onClick={() => setVirtualDarshanBooked(false)}
                   className={`px-3 py-1.5 rounded-lg transition ${
                     !virtualDarshanBooked
-                      ? 'bg-white text-purple-900 shadow-xs'
-                      : 'text-purple-800'
+                      ? 'bg-white/20 text-white'
+                      : 'text-purple-200/70'
                   }`}
                 >
                   No
@@ -481,8 +479,8 @@ export default function TicketModal({ isOpen, onClose, onSave, initialData, logi
                   onClick={() => setVirtualDarshanBooked(true)}
                   className={`px-3 py-1.5 rounded-lg transition ${
                     virtualDarshanBooked
-                      ? 'bg-purple-700 text-white shadow-xs'
-                      : 'text-purple-800'
+                      ? 'bg-purple-500 text-white'
+                      : 'text-purple-200/70'
                   }`}
                 >
                   Yes
@@ -491,11 +489,10 @@ export default function TicketModal({ isOpen, onClose, onSave, initialData, logi
             </div>
           )}
 
-          {/* Darshan Date & Time + Accommodation + Trains */}
           {showTripDetails && (
             <>
-              <div className="rounded-xl border border-stone-200 bg-temple-goldLight/40 p-3 space-y-2.5">
-                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-temple-maroon">
+              <div className="rounded-xl border border-[#6c63ff]/35 bg-[#6c63ff]/15 p-3 space-y-2.5">
+                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#a78bfa]">
                   <Calendar className="w-4 h-4" />
                   Darshan Date & Time
                 </div>
@@ -504,25 +501,25 @@ export default function TicketModal({ isOpen, onClose, onSave, initialData, logi
                     type="date"
                     value={darshanDate}
                     onChange={(e) => setDarshanDate(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-stone-300 bg-white text-sm"
+                    className="w-full px-3 py-2.5 rounded-xl glass-input text-sm"
                   />
                   <input
                     type="time"
                     value={darshanTime}
                     onChange={(e) => setDarshanTime(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-stone-300 bg-white text-sm"
+                    className="w-full px-3 py-2.5 rounded-xl glass-input text-sm"
                   />
                 </div>
               </div>
 
               {/* Accommodation */}
-              <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-3 space-y-3">
+              <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3 space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-stone-700">
-                    <BedDouble className="w-4 h-4 text-temple-maroon" />
+                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#c4c4d4]">
+                    <BedDouble className="w-4 h-4 text-[#a78bfa]" />
                     Accommodation
                   </div>
-                  <div className="flex rounded-lg bg-stone-200 p-0.5 text-xs font-semibold">
+                  <div className="flex rounded-lg bg-white/10 p-0.5 text-xs font-semibold">
                     <button
                       type="button"
                       onClick={() =>
@@ -530,8 +527,8 @@ export default function TicketModal({ isOpen, onClose, onSave, initialData, logi
                       }
                       className={`px-3 py-1 rounded-md ${
                         !accommodation.booked
-                          ? 'bg-white text-stone-900 shadow-xs'
-                          : 'text-stone-600'
+                          ? 'bg-white/20 text-white'
+                          : 'text-[#c4c4d4]'
                       }`}
                     >
                       No
@@ -543,8 +540,8 @@ export default function TicketModal({ isOpen, onClose, onSave, initialData, logi
                       }
                       className={`px-3 py-1 rounded-md ${
                         accommodation.booked
-                          ? 'bg-temple-maroon text-white shadow-xs'
-                          : 'text-stone-600'
+                          ? 'bg-[#6c63ff] text-white'
+                          : 'text-[#c4c4d4]'
                       }`}
                     >
                       Booked
@@ -564,8 +561,8 @@ export default function TicketModal({ isOpen, onClose, onSave, initialData, logi
                           }
                           className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${
                             accommodation.location === loc
-                              ? 'bg-sky-700 text-white border-sky-700'
-                              : 'bg-white text-stone-700 border-stone-300'
+                              ? 'bg-sky-500 text-white border-sky-400'
+                              : 'bg-white/[0.05] text-[#c4c4d4] border-white/15'
                           }`}
                         >
                           {loc}
@@ -579,11 +576,11 @@ export default function TicketModal({ isOpen, onClose, onSave, initialData, logi
                         setAccommodation((a) => ({ ...a, location: e.target.value }))
                       }
                       placeholder="Where? (e.g. Tirumala CRO / TPTY)"
-                      className="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white text-sm"
+                      className="w-full px-3 py-2 rounded-lg glass-input text-sm"
                     />
                     <div className="grid grid-cols-2 gap-2.5">
                       <div>
-                        <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+                        <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
                           Reporting Date
                         </label>
                         <input
@@ -592,11 +589,11 @@ export default function TicketModal({ isOpen, onClose, onSave, initialData, logi
                           onChange={(e) =>
                             setAccommodation((a) => ({ ...a, date: e.target.value }))
                           }
-                          className="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-sm"
+                          className="w-full px-2.5 py-2 rounded-lg glass-input text-sm"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+                        <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
                           Reporting Time
                         </label>
                         <input
@@ -605,7 +602,7 @@ export default function TicketModal({ isOpen, onClose, onSave, initialData, logi
                           onChange={(e) =>
                             setAccommodation((a) => ({ ...a, time: e.target.value }))
                           }
-                          className="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-sm"
+                          className="w-full px-2.5 py-2 rounded-lg glass-input text-sm"
                         />
                       </div>
                     </div>
@@ -616,13 +613,12 @@ export default function TicketModal({ isOpen, onClose, onSave, initialData, logi
                         setAccommodation((a) => ({ ...a, notes: e.target.value }))
                       }
                       placeholder="Room / Sub-enquiry / Ref notes"
-                      className="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white text-sm"
+                      className="w-full px-3 py-2 rounded-lg glass-input text-sm"
                     />
                   </div>
                 )}
               </div>
 
-              {/* Trains: Forward & Return */}
               <TrainFormSection
                 title="Forward Train Ticket"
                 leg={trainForward}
@@ -636,9 +632,8 @@ export default function TicketModal({ isOpen, onClose, onSave, initialData, logi
             </>
           )}
 
-          {/* Notes */}
           <div>
-            <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+            <label className="block text-[11px] font-semibold text-[#c4c4d4] mb-1">
               General Notes (Optional)
             </label>
             <input
@@ -646,23 +641,22 @@ export default function TicketModal({ isOpen, onClose, onSave, initialData, logi
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Any extra reminder..."
-              className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm"
+              className="w-full px-3 py-2.5 rounded-xl glass-input text-sm"
             />
           </div>
 
-          {/* Submit */}
           <div className="flex gap-3 pt-2 pb-2">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-3 rounded-xl border border-stone-300 font-semibold text-stone-700"
+              className="flex-1 py-3 rounded-xl border border-white/15 font-semibold text-[#c4c4d4]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 py-3 rounded-xl bg-temple-maroon text-white font-semibold active:bg-temple-maroonDark disabled:opacity-50"
+              className="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#6c63ff] to-[#818cf8] text-white font-semibold shadow-lg shadow-[#6c63ff]/25 disabled:opacity-50"
             >
               {saving ? 'Saving...' : initialData ? 'Update Ticket' : 'Save Ticket'}
             </button>

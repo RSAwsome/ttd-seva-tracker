@@ -111,13 +111,12 @@ export default function LoginsTab({ logins, tickets }) {
     }
   }
 
-  // --- DRILL-DOWN VIEW: SELECTED LOGIN OR GLOBAL UPCOMING ---
+  // --- DRILL-DOWN VIEW ---
   if (selectedLogin || viewAllUpcoming) {
     const listToShow = viewAllUpcoming ? allSortedTickets : loginTickets;
 
     return (
       <div className="space-y-4">
-        {/* Sticky Sub-Header */}
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
@@ -126,7 +125,7 @@ export default function LoginsTab({ logins, tickets }) {
               setViewAllUpcoming(false);
               setSevaFilter('ALL');
             }}
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-temple-maroon py-1.5 pr-3 rounded-xl active:bg-stone-200"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-[#a78bfa] py-1.5 pr-3 rounded-xl active:bg-white/10"
           >
             <ArrowLeft className="w-4 h-4" />
             All Logins
@@ -139,7 +138,7 @@ export default function LoginsTab({ logins, tickets }) {
                 setEditingTicket(null);
                 setTicketModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-temple-maroon text-white text-xs font-bold shadow-sm active:bg-temple-maroonDark"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#6c63ff] to-[#818cf8] text-white text-xs font-bold shadow-lg shadow-[#6c63ff]/25"
             >
               <Plus className="w-4 h-4" /> Add Ticket
             </button>
@@ -147,28 +146,28 @@ export default function LoginsTab({ logins, tickets }) {
         </div>
 
         {/* Selected Login Banner */}
-        <div className="rounded-2xl bg-temple-maroon text-white p-4 shadow-sm flex items-center justify-between">
+        <div className="rounded-2xl bg-gradient-to-br from-[#6c63ff]/30 via-[#14142a] to-[#a78bfa]/20 border border-[#6c63ff]/40 p-4 shadow-lg flex items-center justify-between">
           <div>
-            <div className="text-xs uppercase tracking-wider text-temple-goldLight/80 font-semibold">
+            <div className="text-[11px] uppercase tracking-wider text-[#a78bfa] font-bold">
               {viewAllUpcoming ? 'All Logins Combined' : 'TTD Mobile Login'}
             </div>
-            <div className="text-lg font-extrabold">
+            <div className="text-lg font-extrabold text-white">
               {viewAllUpcoming ? 'Upcoming Darshans' : selectedLogin.mobileNumber}
             </div>
             {selectedLogin?.userName && (
-              <div className="text-xs text-temple-goldLight">
+              <div className="text-xs text-[#c4c4d4]">
                 {selectedLogin.userName}
               </div>
             )}
           </div>
           <div className="text-right">
-            <div className="text-2xl font-black">{listToShow.length}</div>
-            <div className="text-[11px] text-temple-goldLight/80">Tickets</div>
+            <div className="text-2xl font-black text-white">{listToShow.length}</div>
+            <div className="text-[11px] text-[#c4c4d4]">Tickets</div>
           </div>
         </div>
 
         {/* Seva Type Filter Pills */}
-        <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+        <div className="flex gap-2 overflow-x-auto pb-1">
           {[
             { id: 'ALL', label: 'All Sevas' },
             { id: 'SED_300', label: '300₹ SED' },
@@ -181,8 +180,8 @@ export default function LoginsTab({ logins, tickets }) {
               onClick={() => setSevaFilter(f.id)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition ${
                 sevaFilter === f.id
-                  ? 'bg-temple-maroon text-white border-temple-maroon'
-                  : 'bg-white text-stone-700 border-stone-300'
+                  ? 'bg-[#6c63ff] text-white border-[#6c63ff] shadow-md shadow-[#6c63ff]/25'
+                  : 'bg-white/[0.05] text-[#c4c4d4] border-white/10'
               }`}
             >
               {f.label}
@@ -192,8 +191,8 @@ export default function LoginsTab({ logins, tickets }) {
 
         {/* Ticket List */}
         {listToShow.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center space-y-2">
-            <p className="text-sm font-semibold text-stone-600">
+          <div className="glass-card rounded-2xl border-dashed p-8 text-center space-y-2">
+            <p className="text-sm font-semibold text-[#c4c4d4]">
               No tickets found here yet.
             </p>
             {selectedLogin && (
@@ -203,7 +202,7 @@ export default function LoginsTab({ logins, tickets }) {
                   setEditingTicket(null);
                   setTicketModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-temple-maroon text-white text-xs font-bold"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#6c63ff] to-[#818cf8] text-white text-xs font-bold"
               >
                 <Plus className="w-4 h-4" /> Add First Ticket
               </button>
@@ -237,19 +236,18 @@ export default function LoginsTab({ logins, tickets }) {
     );
   }
 
-  // --- TOP STACK VIEW: MOBILE NUMBER LOGINS ---
+  // --- TOP STACK VIEW ---
   return (
     <div className="space-y-4">
-      {/* Quick Action Bar */}
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-3" />
+          <Search className="w-4 h-4 text-[#7a7a9a] absolute left-3 top-3" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search mobile or name..."
-            className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-temple-maroon"
+            className="w-full pl-9 pr-3 py-2.5 rounded-xl glass-input text-sm"
           />
         </div>
         <button
@@ -258,7 +256,7 @@ export default function LoginsTab({ logins, tickets }) {
             setEditingLogin(null);
             setLoginModalOpen(true);
           }}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-temple-maroon text-white text-xs font-bold shadow-sm shrink-0 active:bg-temple-maroonDark"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#6c63ff] to-[#818cf8] text-white text-xs font-bold shadow-lg shadow-[#6c63ff]/25 shrink-0"
         >
           <Plus className="w-4 h-4" /> Login
         </button>
@@ -269,32 +267,32 @@ export default function LoginsTab({ logins, tickets }) {
         <button
           type="button"
           onClick={() => setViewAllUpcoming(true)}
-          className="w-full flex items-center justify-between rounded-2xl bg-temple-goldLight border border-temple-gold/40 px-4 py-3 text-left active:scale-[0.99] transition"
+          className="w-full flex items-center justify-between rounded-2xl bg-[#6c63ff]/15 border border-[#6c63ff]/35 px-4 py-3 text-left active:scale-[0.99] transition"
         >
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-temple-maroon text-white">
+            <div className="p-2 rounded-xl bg-gradient-to-br from-[#6c63ff] to-[#a78bfa] text-white">
               <CalendarClock className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-sm font-bold text-temple-maroonDark">
+              <div className="text-sm font-bold text-white">
                 All Upcoming Trips ({tickets.filter((t) => t.tripStatus !== 'cancelled').length})
               </div>
-              <div className="text-[11px] text-stone-600">
+              <div className="text-[11px] text-[#c4c4d4]">
                 View all sevas sorted by Darshan date
               </div>
             </div>
           </div>
-          <ChevronRight className="w-5 h-5 text-temple-maroon" />
+          <ChevronRight className="w-5 h-5 text-[#a78bfa]" />
         </button>
       )}
 
       {/* Top Stack Login Cards */}
       {filteredLogins.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center space-y-2">
-          <p className="text-sm font-semibold text-stone-600">
+        <div className="glass-card rounded-2xl border-dashed p-8 text-center space-y-2">
+          <p className="text-sm font-semibold text-[#c4c4d4]">
             No TTD mobile logins added yet.
           </p>
-          <p className="text-xs text-stone-500">
+          <p className="text-xs text-[#7a7a9a]">
             Add a mobile number login (primary key) or load sample data from Settings.
           </p>
         </div>
@@ -310,21 +308,21 @@ export default function LoginsTab({ logins, tickets }) {
               <div
                 key={login.id}
                 onClick={() => setSelectedLoginId(login.id)}
-                className="w-full rounded-2xl border border-stone-200 bg-white p-4 shadow-xs flex items-center justify-between gap-3 cursor-pointer active:bg-stone-50 transition"
+                className="w-full glass-card rounded-2xl p-4 shadow-lg flex items-center justify-between gap-3 cursor-pointer active:bg-white/[0.08] transition"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-2.5 rounded-xl bg-temple-sand text-temple-maroon shrink-0">
+                  <div className="p-2.5 rounded-xl bg-[#6c63ff]/20 border border-[#6c63ff]/30 text-[#a78bfa] shrink-0">
                     <Smartphone className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-base font-extrabold text-stone-900 truncate">
+                    <div className="text-base font-extrabold text-white truncate">
                       {login.mobileNumber}
                     </div>
-                    <div className="text-xs text-stone-500 truncate">
+                    <div className="text-xs text-[#c4c4d4] truncate">
                       {login.userName || 'No label'} · {loginTix.length} ticket
                       {loginTix.length === 1 ? '' : 's'}
                       {pendingVirtual > 0 && (
-                        <span className="ml-1.5 text-amber-700 font-semibold">
+                        <span className="ml-1.5 text-amber-300 font-semibold">
                           ({pendingVirtual} Virtual pending)
                         </span>
                       )}
@@ -340,7 +338,7 @@ export default function LoginsTab({ logins, tickets }) {
                       setEditingLogin(login);
                       setLoginModalOpen(true);
                     }}
-                    className="p-2 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-100"
+                    className="p-2 rounded-xl text-[#7a7a9a] hover:text-white hover:bg-white/10"
                     aria-label="Edit login"
                   >
                     <Edit3 className="w-4 h-4" />
@@ -348,12 +346,12 @@ export default function LoginsTab({ logins, tickets }) {
                   <button
                     type="button"
                     onClick={(e) => handleDeleteLogin(login, e)}
-                    className="p-2 rounded-xl text-red-400 hover:text-red-600 hover:bg-red-50"
+                    className="p-2 rounded-xl text-red-400 hover:text-red-300 hover:bg-red-500/15"
                     aria-label="Delete login"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
-                  <ChevronRight className="w-5 h-5 text-stone-400" />
+                  <ChevronRight className="w-5 h-5 text-[#7a7a9a]" />
                 </div>
               </div>
             );

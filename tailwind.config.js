@@ -3,14 +3,18 @@ export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+      },
       colors: {
-        temple: {
-          maroon: '#7C1D26',
-          maroonDark: '#5A1219',
-          gold: '#C9962B',
-          goldLight: '#FBF4E4',
-          ivory: '#FDFBF7',
-          sand: '#F5EFE6'
+        arp: {
+          bg: '#080812',
+          bg2: '#0f0f1e',
+          card: '#14142a',
+          accent: '#6c63ff',
+          accent2: '#a78bfa',
+          accent3: '#818cf8'
         }
       }
     }
