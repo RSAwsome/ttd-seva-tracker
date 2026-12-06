@@ -1,0 +1,326 @@
+/* ============================================================
+   ARP Notifier - Animations CSS
+   ============================================================ */
+
+/* ── Page entrance ── */
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(20px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ── Float animation for hero elements ── */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-6px); }
+}
+
+.float-anim { animation: float 4s ease-in-out infinite; }
+
+/* ── Spin ── */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.spin { animation: spin 1s linear infinite; }
+
+/* ── Bounce ── */
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  30%       { transform: translateY(-8px); }
+  60%       { transform: translateY(-3px); }
+}
+
+/* ── Scale in ── */
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.8); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* ── Slide in from right ── */
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ── Slide in from left ── */
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ── Fade in ── */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Glow pulse ── */
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(108,99,255,0.3); }
+  50%       { box-shadow: 0 0 40px rgba(108,99,255,0.6); }
+}
+
+.glow-pulse { animation: glowPulse 2s ease-in-out infinite; }
+
+/* ── Staggered children ── */
+.stagger-children > * {
+  animation: fadeSlideUp 0.4s ease both;
+}
+
+.stagger-children > *:nth-child(1) { animation-delay: 0.05s; }
+.stagger-children > *:nth-child(2) { animation-delay: 0.10s; }
+.stagger-children > *:nth-child(3) { animation-delay: 0.15s; }
+.stagger-children > *:nth-child(4) { animation-delay: 0.20s; }
+.stagger-children > *:nth-child(5) { animation-delay: 0.25s; }
+.stagger-children > *:nth-child(6) { animation-delay: 0.30s; }
+
+/* ── Hover lift ── */
+.hover-lift {
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+.hover-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-hover);
+}
+
+/* ── Tab switch animation ── */
+.tab-panel {
+  animation: tabEnter 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes tabEnter {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Loading spinner ── */
+.loader-ring {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--glass-border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.loader-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.loader-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: dotBounce 1.2s ease infinite;
+}
+
+.loader-dots span:nth-child(2) { animation-delay: 0.2s; }
+.loader-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes dotBounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40%           { transform: scale(1); opacity: 1; }
+}
+
+/* ── Train running animation ── */
+.train-anim {
+  display: inline-block;
+  animation: trainMove 2s linear infinite;
+}
+
+@keyframes trainMove {
+  0%   { transform: translateX(-5px); }
+  50%  { transform: translateX(5px); }
+  100% { transform: translateX(-5px); }
+}
+
+/* ── Calendar date highlight ripple ── */
+@keyframes calRipple {
+  from { transform: scale(0); opacity: 0.5; }
+  to   { transform: scale(2); opacity: 0; }
+}
+
+/* ── Bottom nav active indicator slide ── */
+.nav-indicator {
+  position: absolute;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: left var(--transition-med), width var(--transition-med);
+}
+
+/* ── Accordion ── */
+.accordion-content {
+  overflow: hidden;
+  transition: max-height var(--transition-med), opacity var(--transition-med);
+  max-height: 0;
+  opacity: 0;
+}
+
+.accordion-content.open {
+  max-height: 1000px;
+  opacity: 1;
+}
+
+/* ── Rotate chevron ── */
+.chevron-icon {
+  transition: transform var(--transition-fast);
+}
+
+.chevron-icon.rotated { transform: rotate(180deg); }
+
+/* ── Swipe hint animation ── */
+@keyframes swipeHint {
+  0%   { transform: translateX(0); opacity: 0.6; }
+  50%  { transform: translateX(-8px); opacity: 1; }
+  100% { transform: translateX(0); opacity: 0.6; }
+}
+
+/* ── Success animation ── */
+@keyframes successPop {
+  0%   { transform: scale(0) rotate(-180deg); opacity: 0; }
+  60%  { transform: scale(1.2) rotate(10deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.success-icon { animation: successPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+/* ── Notification badge ── */
+.notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--error);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  animation: scaleIn 0.3s ease both;
+}
+
+/* ── Splash Screen & High-Speed Vande Bharat Animation ── */
+#app-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: radial-gradient(circle at center, #121528 0%, #070812 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.6s;
+  pointer-events: auto;
+}
+
+#app-splash.hidden-splash {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash-stage {
+  position: relative;
+  width: 280px;
+  height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Speed track lines moving backwards */
+.speed-track {
+  position: absolute;
+  bottom: 24px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.4), #6366f1, transparent);
+  animation: trackMove 0.8s linear infinite;
+}
+
+@keyframes trackMove {
+  0% { transform: scaleX(0.4) translateX(-100%); opacity: 0.2; }
+  50% { opacity: 0.8; }
+  100% { transform: scaleX(1) translateX(100%); opacity: 0.2; }
+}
+
+.speed-streak {
+  position: absolute;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+  border-radius: 2px;
+  animation: streakPass 0.7s linear infinite;
+}
+
+.speed-streak:nth-child(1) { top: 35px; width: 80px; animation-delay: 0.1s; }
+.speed-streak:nth-child(2) { top: 55px; width: 120px; animation-delay: 0.35s; }
+.speed-streak:nth-child(3) { top: 75px; width: 60px; animation-delay: 0.2s; }
+
+@keyframes streakPass {
+  0% { transform: translateX(200px); opacity: 0; }
+  40% { opacity: 0.9; }
+  100% { transform: translateX(-200px); opacity: 0; }
+}
+
+/* Aerodynamic Vande Bharat Bullet Train Vector */
+.vb-train-svg {
+  width: 130px;
+  height: 70px;
+  filter: drop-shadow(0 8px 24px rgba(99, 102, 241, 0.5));
+  animation: vbFloat 1.8s ease-in-out infinite;
+}
+
+@keyframes vbFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(0.4deg); }
+}
+
+.splash-brand {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.splash-title {
+  font-family: var(--font-primary);
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #ffffff 30%, #a78bfa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 4px;
+}
+
+.splash-tagline {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--accent2);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+/* High-speed pulse glow ring */
+.splash-glow {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.25) 0%, transparent 70%);
+  animation: glowPulse 2s ease-in-out infinite;
+  pointer-events: none;
+}
+

@@ -1,21 +1,466 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#080812" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <link rel="icon" type="image/svg+xml" href="icon-192.svg" />
-    <link rel="apple-touch-icon" href="icon-192.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" />
-    <title>TTD Seva & Yatra Tracker</title>
-  </head>
-  <body class="bg-[#080812] text-[#f4f4f8] antialiased selection:bg-[#6c63ff]/30">
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TTD Tracker" />
+  <meta name="description" content="TTD 300RS SED, Virtual Seva, Arjitha Seva, Trains, Accommodation, PAC Lockers & Aadhaar Cooling-Off Tracker" />
+  <meta name="theme-color" content="#080812" />
+
+  <title>TTD Seva & Yatra Tracker</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.svg" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+
+  <!-- Stylesheets (replicated from arpnotifier) -->
+  <link rel="stylesheet" href="css/themes.css" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/ttd.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══ TOP NAV BAR ═══ -->
+  <nav id="top-nav" role="navigation" aria-label="Top navigation">
+    <div class="top-nav-left">
+      <div class="app-logo">🛕</div>
+      <div>
+        <div class="app-title">TTD Seva & Yatra</div>
+        <div class="app-subtitle" id="cloud-status-text">Connecting...</div>
+      </div>
+    </div>
+    <div class="top-nav-right">
+      <button id="install-btn" class="icon-btn hidden" title="Install App" aria-label="Install App">📲</button>
+      <button id="theme-toggle" class="icon-btn" title="Toggle Theme" aria-label="Toggle Theme">☀️</button>
+      <button id="settings-btn" class="icon-btn" title="Settings" aria-label="Settings">⚙️</button>
+    </div>
+  </nav>
+
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <main id="main-content" role="main">
+
+    <!-- ─── TAB 1: LOGINS & TICKETS ─── -->
+    <section id="tab-logins" class="tab-panel active" role="tabpanel">
+      <div id="logins-view" class="stack stack-md">
+        <div class="row row-gap-sm">
+          <input type="text" id="login-search" class="input-field" placeholder="Search mobile number or name..." style="flex:1;" />
+          <button type="button" id="add-login-btn" class="btn btn-primary btn-sm" style="white-space:nowrap;">+ Login</button>
+        </div>
+
+        <button type="button" id="all-upcoming-btn" class="glass-card hidden" style="padding:14px;border-radius:16px;text-align:left;cursor:pointer;border:1px solid var(--accent-dim);background:var(--accent-glass);width:100%;">
+          <div class="row row-between">
+            <div class="row row-gap-sm">
+              <span style="font-size:22px;">🗓️</span>
+              <div>
+                <div class="text-sm font-bold text-primary" id="all-upcoming-title">All Upcoming Trips</div>
+                <div class="text-xs text-muted">All sevas sorted by Darshan date</div>
+              </div>
+            </div>
+            <span class="text-accent font-bold">›</span>
+          </div>
+        </button>
+
+        <div id="logins-list" class="stack stack-sm"></div>
+      </div>
+
+      <!-- Drill-down Tickets View -->
+      <div id="tickets-view" class="stack stack-md hidden">
+        <div class="row row-between">
+          <button type="button" id="back-to-logins-btn" class="btn btn-secondary btn-sm">← All Logins</button>
+          <button type="button" id="add-ticket-btn" class="btn btn-primary btn-sm">+ Add Ticket</button>
+        </div>
+
+        <div class="ttd-box-accent row row-between" style="padding:16px;">
+          <div>
+            <div class="text-xs font-bold text-accent uppercase" id="selected-login-label">TTD Mobile Login</div>
+            <div class="text-lg font-extrabold text-primary" id="selected-login-mobile"></div>
+            <div class="text-xs text-muted" id="selected-login-username"></div>
+          </div>
+          <div style="text-align:right;">
+            <div class="text-xl font-extrabold text-primary" id="selected-login-count">0</div>
+            <div class="text-xs text-muted">Tickets</div>
+          </div>
+        </div>
+
+        <div class="ttd-pills" id="seva-filter-pills">
+          <button type="button" class="ttd-pill active" data-seva="ALL">All Sevas</button>
+          <button type="button" class="ttd-pill" data-seva="SED_300">300₹ SED</button>
+          <button type="button" class="ttd-pill" data-seva="VIRTUAL_SEVA">Virtual Seva</button>
+          <button type="button" class="ttd-pill" data-seva="ARJITHA_SEVA">Arjitha Seva</button>
+        </div>
+
+        <div id="tickets-list" class="stack stack-md"></div>
+      </div>
+    </section>
+
+    <!-- ─── TAB 2: PAC LOCKERS ─── -->
+    <section id="tab-lockers" class="tab-panel" role="tabpanel">
+      <div class="stack stack-md">
+        <div class="row row-between">
+          <div class="ttd-pills" id="locker-filter-pills">
+            <button type="button" class="ttd-pill active" data-status="active">Active</button>
+            <button type="button" class="ttd-pill" data-status="collected">Collected</button>
+            <button type="button" class="ttd-pill" data-status="all">All</button>
+          </div>
+          <button type="button" id="add-locker-btn" class="btn btn-primary btn-sm">+ Locker</button>
+        </div>
+        <div id="lockers-list" class="stack stack-md"></div>
+      </div>
+    </section>
+
+    <!-- ─── TAB 3: AADHAAR COOLING-OFF (UNLINKED) ─── -->
+    <section id="tab-aadhaar" class="tab-panel" role="tabpanel">
+      <div class="stack stack-md">
+        <div class="ttd-box-accent text-xs text-secondary">
+          <strong class="text-primary">🛡️ Unlinked Aadhaar Tracker:</strong> Stores Aadhaar numbers only (no names or mobile numbers). Auto-calculates <strong class="text-accent">P Open (+31d)</strong>, <strong class="text-accent">A Open (+120d)</strong>, and <strong class="text-accent">S Open (+31d)</strong>.
+        </div>
+
+        <div class="row row-gap-sm">
+          <input type="text" id="aadhaar-search" class="input-field font-mono" placeholder="Search Aadhaar digits..." style="flex:1;" />
+          <button type="button" id="add-aadhaar-btn" class="btn btn-primary btn-sm" style="white-space:nowrap;">+ Aadhaar</button>
+        </div>
+
+        <div id="aadhaar-table-container"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══ BOTTOM NAV BAR ═══ -->
+  <nav id="bottom-nav" role="navigation" aria-label="Bottom navigation">
+    <div class="nav-items">
+      <button class="nav-item active" data-tab="logins" aria-label="Logins & Tickets" role="tab">
+        <div class="nav-pill"></div>
+        <span class="nav-icon">📱</span>
+        <span class="nav-label">Logins & Tickets</span>
+      </button>
+      <button class="nav-item" data-tab="lockers" aria-label="PAC Lockers" role="tab">
+        <div class="nav-pill"></div>
+        <span class="nav-icon">🔐</span>
+        <span class="nav-label">PAC Lockers</span>
+      </button>
+      <button class="nav-item" data-tab="aadhaar" aria-label="Aadhaar Tracker" role="tab">
+        <div class="nav-pill"></div>
+        <span class="nav-icon">🪪</span>
+        <span class="nav-label">Aadhaar</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ═══ TOAST CONTAINER ═══ -->
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ═══ MODALS ═══ -->
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="row row-between mb-4">
+        <h2 class="text-lg font-bold" id="login-modal-title">Add TTD Mobile Login</h2>
+        <button type="button" class="icon-btn" onclick="AppUI.closeModal('login-modal')">✕</button>
+      </div>
+      <form id="login-form" class="stack stack-md">
+        <input type="hidden" id="login-edit-id" value="" />
+        <div class="input-group">
+          <label class="input-label" for="login-mobile">Mobile Number (Primary Key) *</label>
+          <input type="text" id="login-mobile" class="input-field" placeholder="e.g. 9989203868 or Surya" required />
+          <div class="text-xs text-warning hidden" id="login-cascade-hint">Editing mobile number updates all tickets under this login.</div>
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="login-username">Account Holder / Label</label>
+          <input type="text" id="login-username" class="input-field" placeholder="e.g. Ramsai / Daddy" />
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="login-notes">Notes (Optional)</label>
+          <input type="text" id="login-notes" class="input-field" placeholder="e.g. Family login" />
+        </div>
+        <div class="ttd-grid-2">
+          <button type="button" class="btn btn-secondary" onclick="AppUI.closeModal('login-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Login</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ticket Modal -->
+  <div id="ticket-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-sheet" style="max-height:92dvh;overflow-y:auto;">
+      <div class="modal-handle"></div>
+      <div class="row row-between mb-4">
+        <div>
+          <h2 class="text-lg font-bold" id="ticket-modal-title">Add TTD Ticket</h2>
+          <div class="text-xs text-accent" id="ticket-modal-login"></div>
+        </div>
+        <button type="button" class="icon-btn" onclick="AppUI.closeModal('ticket-modal')">✕</button>
+      </div>
+
+      <form id="ticket-form" class="stack stack-md">
+        <input type="hidden" id="ticket-edit-id" value="" />
+
+        <!-- Seva Type -->
+        <div class="input-group">
+          <label class="input-label">Seva / Ticket Type</label>
+          <div class="ttd-grid-3" id="ticket-seva-btns">
+            <button type="button" class="ttd-seg-btn active" data-seva="SED_300">300₹ SED</button>
+            <button type="button" class="ttd-seg-btn" data-seva="VIRTUAL_SEVA">Virtual Seva</button>
+            <button type="button" class="ttd-seg-btn" data-seva="ARJITHA_SEVA">Arjitha Seva</button>
+          </div>
+        </div>
+
+        <div class="ttd-grid-2">
+          <div class="input-group">
+            <label class="input-label" for="ticket-seva-name">Seva Name</label>
+            <input type="text" id="ticket-seva-name" class="input-field" placeholder="e.g. Kalyanotsavam" />
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="ticket-status">Trip Status</label>
+            <select id="ticket-status" class="input-field">
+              <option value="upcoming">Upcoming</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled Trip</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Pilgrims -->
+        <div class="stack stack-sm">
+          <div class="row row-between">
+            <label class="input-label" style="margin:0;">Pilgrims & Aadhaar</label>
+            <button type="button" id="add-pilgrim-btn" class="btn btn-secondary btn-sm">+ Add Person</button>
+          </div>
+          <div id="pilgrims-container" class="stack stack-sm"></div>
+        </div>
+
+        <!-- Virtual Seva 300RS Darshan Booked Toggle -->
+        <div id="virtual-booked-box" class="ttd-box-accent row row-between hidden">
+          <div>
+            <div class="text-sm font-bold text-primary">300₹ Darshan Booked?</div>
+            <div class="text-xs text-muted">Ask Date/Time, Accomm & Trains only if Yes</div>
+          </div>
+          <div class="ttd-seg" id="virtual-booked-seg">
+            <button type="button" class="ttd-seg-btn active" data-val="false">No</button>
+            <button type="button" class="ttd-seg-btn" data-val="true">Yes</button>
+          </div>
+        </div>
+
+        <!-- Trip Details (Shown if SED/Arjitha OR Virtual Booked = Yes) -->
+        <div id="ticket-trip-details" class="stack stack-md">
+          <div class="ttd-box-accent stack stack-sm">
+            <div class="text-xs font-bold text-accent uppercase">📅 Darshan Date & Time</div>
+            <div class="ttd-grid-2">
+              <input type="date" id="ticket-darshan-date" class="input-field" />
+              <input type="time" id="ticket-darshan-time" class="input-field" />
+            </div>
+          </div>
+
+          <!-- Accommodation -->
+          <div class="ttd-box stack stack-sm">
+            <div class="row row-between">
+              <span class="text-xs font-bold uppercase text-secondary">🏨 Accommodation</span>
+              <div class="ttd-seg" id="accom-booked-seg">
+                <button type="button" class="ttd-seg-btn active" data-val="false">No</button>
+                <button type="button" class="ttd-seg-btn" data-val="true">Booked</button>
+              </div>
+            </div>
+            <div id="accom-fields" class="stack stack-sm hidden">
+              <div class="ttd-chip-wrap" id="accom-chips">
+                <button type="button" class="ttd-chip" data-loc="Tirumala CRO">Tirumala CRO</button>
+                <button type="button" class="ttd-chip" data-loc="Tirupati (TPTY)">Tirupati (TPTY)</button>
+                <button type="button" class="ttd-chip" data-loc="Srinivasam">Srinivasam</button>
+                <button type="button" class="ttd-chip" data-loc="Vishnu Nivasam">Vishnu Nivasam</button>
+                <button type="button" class="ttd-chip" data-loc="Madhavam">Madhavam</button>
+                <button type="button" class="ttd-chip" data-loc="PAC-1/2/3">PAC-1/2/3</button>
+              </div>
+              <input type="text" id="accom-location" class="input-field" placeholder="Where? (Tirumala CRO / TPTY)" />
+              <div class="ttd-grid-2">
+                <input type="date" id="accom-date" class="input-field" />
+                <input type="time" id="accom-time" class="input-field" />
+              </div>
+              <input type="text" id="accom-notes" class="input-field" placeholder="Room / Ref notes" />
+            </div>
+          </div>
+
+          <!-- Forward Train -->
+          <div id="train-forward-box" class="ttd-box stack stack-sm"></div>
+          <!-- Return Train -->
+          <div id="train-return-box" class="ttd-box stack stack-sm"></div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="ticket-notes">General Notes</label>
+          <input type="text" id="ticket-notes" class="input-field" placeholder="Any extra reminder..." />
+        </div>
+
+        <div class="ttd-grid-2">
+          <button type="button" class="btn btn-secondary" onclick="AppUI.closeModal('ticket-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Ticket</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PAC Locker Modal -->
+  <div id="locker-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-sheet" style="max-height:90dvh;overflow-y:auto;">
+      <div class="modal-handle"></div>
+      <div class="row row-between mb-4">
+        <h2 class="text-lg font-bold" id="locker-modal-title">Add PAC Locker</h2>
+        <button type="button" class="icon-btn" onclick="AppUI.closeModal('locker-modal')">✕</button>
+      </div>
+      <form id="locker-form" class="stack stack-md">
+        <input type="hidden" id="locker-edit-id" value="" />
+        <div class="input-group">
+          <label class="input-label">PAC Location</label>
+          <div class="ttd-chip-wrap mb-2" id="locker-chips">
+            <button type="button" class="ttd-chip" data-loc="PAC-1 (Near CRO)">PAC-1 (Near CRO)</button>
+            <button type="button" class="ttd-chip" data-loc="PAC-2 (Near GNC)">PAC-2 (Near GNC)</button>
+            <button type="button" class="ttd-chip" data-loc="PAC-3">PAC-3</button>
+            <button type="button" class="ttd-chip" data-loc="PAC-4">PAC-4</button>
+            <button type="button" class="ttd-chip" data-loc="Alipiri / Srivari Mettu">Alipiri / Srivari Mettu</button>
+          </div>
+          <input type="text" id="locker-location" class="input-field" value="PAC-1 (Near CRO)" required />
+        </div>
+        <div class="ttd-grid-2">
+          <div class="input-group">
+            <label class="input-label">Locker No</label>
+            <input type="text" id="locker-no" class="input-field" placeholder="L-104" />
+          </div>
+          <div class="input-group">
+            <label class="input-label">Token / Receipt</label>
+            <input type="text" id="locker-token" class="input-field" placeholder="TK-882" />
+          </div>
+        </div>
+        <div class="ttd-grid-2">
+          <div class="input-group">
+            <label class="input-label">Deposit Date</label>
+            <input type="date" id="locker-dep-date" class="input-field" />
+          </div>
+          <div class="input-group">
+            <label class="input-label">Deposit Time</label>
+            <input type="time" id="locker-dep-time" class="input-field" />
+          </div>
+          <div class="input-group">
+            <label class="input-label">Pickup Date</label>
+            <input type="date" id="locker-pick-date" class="input-field" />
+          </div>
+          <div class="input-group">
+            <label class="input-label">Pickup Time</label>
+            <input type="time" id="locker-pick-time" class="input-field" />
+          </div>
+        </div>
+        <div class="ttd-grid-2">
+          <div class="input-group">
+            <label class="input-label">Linked Login</label>
+            <select id="locker-linked-mobile" class="input-field"></select>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Status</label>
+            <select id="locker-status" class="input-field">
+              <option value="active">Active / Deposited</option>
+              <option value="collected">Collected</option>
+            </select>
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="input-label">Items & Notes</label>
+          <input type="text" id="locker-notes" class="input-field" placeholder="e.g. 2 bags (no valuables)" />
+        </div>
+        <div class="ttd-grid-2">
+          <button type="button" class="btn btn-secondary" onclick="AppUI.closeModal('locker-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Locker</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Aadhaar Modal -->
+  <div id="aadhaar-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="row row-between mb-4">
+        <h2 class="text-lg font-bold" id="aadhaar-modal-title">Add Aadhaar (Unlinked)</h2>
+        <button type="button" class="icon-btn" onclick="AppUI.closeModal('aadhaar-modal')">✕</button>
+      </div>
+      <form id="aadhaar-form" class="stack stack-md">
+        <input type="hidden" id="aadhaar-edit-id" value="" />
+        <div class="input-group">
+          <label class="input-label">Aadhaar Number *</label>
+          <input type="text" id="aadhaar-number" class="input-field font-mono" placeholder="e.g. 731857119145 or 8503" required />
+        </div>
+        <div class="ttd-grid-2" style="align-items:end;">
+          <div class="input-group">
+            <label class="input-label">PAC Date</label>
+            <input type="date" id="aadhaar-pac" class="input-field" />
+          </div>
+          <div class="ttd-box-accent">
+            <div class="text-xs font-bold text-accent">P Open (+31d)</div>
+            <div class="text-xs font-bold text-primary" id="preview-p-open">—</div>
+          </div>
+        </div>
+        <div class="ttd-grid-2" style="align-items:end;">
+          <div class="input-group">
+            <label class="input-label">Arjitha Date</label>
+            <input type="date" id="aadhaar-arjitha" class="input-field" />
+          </div>
+          <div class="ttd-box-accent">
+            <div class="text-xs font-bold text-accent">A Open (+120d)</div>
+            <div class="text-xs font-bold text-primary" id="preview-a-open">—</div>
+          </div>
+        </div>
+        <div class="ttd-grid-2" style="align-items:end;">
+          <div class="input-group">
+            <label class="input-label">SD Date (300₹)</label>
+            <input type="date" id="aadhaar-sd" class="input-field" />
+          </div>
+          <div class="ttd-box-accent">
+            <div class="text-xs font-bold text-accent">S Open (+31d)</div>
+            <div class="text-xs font-bold text-primary" id="preview-s-open">—</div>
+          </div>
+        </div>
+        <div class="ttd-grid-2">
+          <button type="button" class="btn btn-secondary" onclick="AppUI.closeModal('aadhaar-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Aadhaar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="row row-between mb-4">
+        <h2 class="text-lg font-bold">⚙️ Settings & Cloud Sync</h2>
+        <button type="button" class="icon-btn" onclick="AppUI.closeModal('settings-modal')">✕</button>
+      </div>
+      <div class="stack stack-md">
+        <div class="ttd-box text-xs">
+          <div class="font-bold text-primary mb-1" id="settings-cloud-info">Checking Firebase...</div>
+          <div class="text-muted">Connected to project <code class="text-accent">ttd-seva-tracker</code> with offline persistence.</div>
+        </div>
+        <button type="button" id="seed-sample-btn" class="btn btn-primary">✨ Load Sample TTD Data</button>
+        <div class="ttd-box text-xs text-muted">
+          <strong class="text-primary">Install on Samsung S24+:</strong> Open in Chrome or Samsung Internet, tap <strong class="text-primary">⋮ → Install app</strong> (or <strong class="text-primary">Add to Home screen</strong>).
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/ttd-data.js"></script>
+<script src="js/app.js"></script>
+</body>
 </html>
