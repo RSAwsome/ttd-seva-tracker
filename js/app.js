@@ -29,16 +29,63 @@ const EMPTY_TRAIN = () => ({
   status: 'no',
   date: '',
   trainName: '',
-  passengerName: '',
   src: '',
   dest: '',
-  coach: '',
-  seatNo: '',
-  berth: '',
   pnr: '',
   price: '',
-  bookingWhenDate: ''
+  bookingWhenDate: '',
+  passengers: []
 });
+
+function normalizeTrainLeg(leg, pilgrimsCount = 1) {
+  const base = { ...EMPTY_TRAIN(), ...(leg || {}) };
+  let pax = Array.isArray(base.passengers) ? base.passengers.map((p) => ({ ...p })) : [];
+  if (pax.length === 0 && (base.passengerName || base.coach || base.seatNo || base.berth)) {
+    pax.push({
+      name: base.passengerName || '',
+      coach: base.coach || '',
+      seatNo: base.seatNo || '',
+      berth: base.berth || ''
+    });
+  }
+  const targetLen = Math.max(1, pilgrimsCount);
+  while (pax.length < targetLen) {
+    pax.push({ name: '', coach: '', seatNo: '', berth: '' });
+  }
+  if (pax.length > targetLen) {
+    pax = pax.slice(0, targetLen);
+  }
+  base.passengers = pax;
+  return base;
+}
+
+function syncTrainPassengersWithPilgrims() {
+  const count = Math.max(1, AppState.ticketPilgrims.length);
+  ['trainForward', 'trainReturn'].forEach((key) => {
+    const leg = normalizeTrainLeg(AppState[key], count);
+    leg.passengers.forEach((p, idx) => {
+      const pilgrimName = (AppState.ticketPilgrims[idx]?.name || '').trim();
+      if (!p.name && pilgrimName) p.name = pilgrimName;
+    });
+    AppState[key] = leg;
+  });
+}
+
+function findPreviousBookedTrain(stateKey) {
+  const editingId = document.getElementById('ticket-edit-id')?.value || '';
+  const sorted = [...AppState.tickets]
+    .filter((t) => t.id !== editingId)
+    .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+
+  for (const t of sorted) {
+    if (t[stateKey]?.status === 'yes') return t[stateKey];
+  }
+  const otherKey = stateKey === 'trainForward' ? 'trainReturn' : 'trainForward';
+  for (const t of sorted) {
+    if (t[otherKey]?.status === 'yes') return t[otherKey];
+  }
+  return null;
+}
 
 window.AppUI = {
   openModal(id) {
@@ -271,6 +318,9 @@ function bindEvents() {
   document.getElementById('add-pilgrim-btn')?.addEventListener('click', () => {
     AppState.ticketPilgrims.push({ name: '', aadhaar: '' });
     renderPilgrimInputs();
+    syncTrainPassengersWithPilgrims();
+    renderTrainForm('train-forward-box', 'Forward Train Ticket', 'trainForward');
+    renderTrainForm('train-return-box', 'Return Train Ticket', 'trainReturn');
   });
 
   document.querySelectorAll('#ticket-seva-btns .ttd-seg-btn').forEach((btn) => {
@@ -512,7 +562,18 @@ function renderTicketCardHTML(t, showLoginTag) {
       }</div></div>`;
     }
     const route = [leg.src, leg.dest].filter(Boolean).join(' → ');
-    const seat = [leg.coach && `Coach ${leg.coach}`, leg.seatNo && `Seat ${leg.seatNo}`, leg.berth].filter(Boolean).join(' · ');
+    const paxList = Array.isArray(leg.passengers) && leg.passengers.length
+      ? leg.passengers
+      : (leg.passengerName || leg.coach || leg.seatNo || leg.berth)
+      ? [{ name: leg.passengerName, coach: leg.coach, seatNo: leg.seatNo, berth: leg.berth }]
+      : [];
+    const paxHTML = paxList
+      .filter((p) => p.name || p.coach || p.seatNo || p.berth)
+      .map((p) => {
+        const seat = [p.coach && `${p.coach}`, p.seatNo && `#${p.seatNo}`, p.berth].filter(Boolean).join(' · ');
+        return `<div style="font-size:11px;opacity:0.9;">• ${TtdUtils.esc(p.name || 'Passenger')}${seat ? ` (${TtdUtils.esc(seat)})` : ''}</div>`;
+      })
+      .join('');
     return `
       <div class="ttd-status-bar ttd-status-ok">
         🚆
@@ -520,11 +581,10 @@ function renderTicketCardHTML(t, showLoginTag) {
           <div><strong>${label}:</strong> ${TtdUtils.esc(leg.trainName || '')} ${route ? `(${TtdUtils.esc(route)})` : ''}</div>
           <div style="font-size:11px;opacity:0.9;">
             ${leg.date ? TtdUtils.formatShortDate(leg.date) : ''}
-            ${seat ? ` · ${TtdUtils.esc(seat)}` : ''}
             ${leg.pnr ? ` · PNR: <span class="font-mono">${TtdUtils.esc(leg.pnr)}</span>` : ''}
             ${leg.price ? ` · ₹${TtdUtils.esc(leg.price)}` : ''}
           </div>
-          ${leg.passengerName ? `<div style="font-size:11px;opacity:0.85;">Pax: ${TtdUtils.esc(leg.passengerName)}</div>` : ''}
+          ${paxHTML}
         </div>
       </div>`;
   };
@@ -627,8 +687,9 @@ function openTicketModal(ticket) {
   document.getElementById('accom-notes').value = ticket?.accommodation?.notes || '';
   document.getElementById('ticket-notes').value = ticket?.notes || '';
 
-  AppState.trainForward = { ...EMPTY_TRAIN(), ...(ticket?.trainForward || {}) };
-  AppState.trainReturn = { ...EMPTY_TRAIN(), ...(ticket?.trainReturn || {}) };
+  AppState.trainForward = normalizeTrainLeg(ticket?.trainForward, AppState.ticketPilgrims.length);
+  AppState.trainReturn = normalizeTrainLeg(ticket?.trainReturn, AppState.ticketPilgrims.length);
+  syncTrainPassengersWithPilgrims();
 
   renderPilgrimInputs();
   renderTrainForm('train-forward-box', 'Forward Train Ticket', 'trainForward');
@@ -675,7 +736,16 @@ function renderPilgrimInputs() {
 
   container.querySelectorAll('[data-pilgrim-name]').forEach((inp) =>
     inp.addEventListener('input', () => {
-      AppState.ticketPilgrims[Number(inp.dataset.pilgrimName)].name = inp.value;
+      const idx = Number(inp.dataset.pilgrimName);
+      AppState.ticketPilgrims[idx].name = inp.value;
+      // Keep passenger name synced if user hasn't customized it differently
+      ['trainForward', 'trainReturn'].forEach((k) => {
+        if (AppState[k]?.passengers?.[idx]) {
+          AppState[k].passengers[idx].name = inp.value;
+        }
+      });
+      renderTrainForm('train-forward-box', 'Forward Train Ticket', 'trainForward');
+      renderTrainForm('train-return-box', 'Return Train Ticket', 'trainReturn');
     })
   );
   container.querySelectorAll('[data-pilgrim-aadhaar]').forEach((inp) =>
@@ -687,25 +757,38 @@ function renderPilgrimInputs() {
     btn.addEventListener('click', () => {
       AppState.ticketPilgrims.splice(Number(btn.dataset.removePilgrim), 1);
       renderPilgrimInputs();
+      syncTrainPassengersWithPilgrims();
+      renderTrainForm('train-forward-box', 'Forward Train Ticket', 'trainForward');
+      renderTrainForm('train-return-box', 'Return Train Ticket', 'trainReturn');
     })
   );
 }
 
 function renderTrainForm(containerId, title, stateKey) {
   const box = document.getElementById(containerId);
-  const leg = AppState[stateKey];
+  const leg = normalizeTrainLeg(AppState[stateKey], AppState.ticketPilgrims.length);
+  AppState[stateKey] = leg;
+  const prevTrain = findPreviousBookedTrain(stateKey);
+
   box.innerHTML = `
-    <div class="row row-between">
+    <div class="row row-between" style="flex-wrap:wrap;gap:6px;">
       <span class="text-xs font-bold uppercase text-secondary">🚆 ${title}</span>
-      <div class="ttd-seg">
-        ${['yes', 'no', 'cancelled']
-          .map(
-            (st) =>
-              `<button type="button" class="ttd-seg-btn ${leg.status === st ? 'active' : ''}" data-leg-status="${st}">${
-                st === 'yes' ? 'Booked' : st === 'no' ? 'No' : 'Cancelled'
-              }</button>`
-          )
-          .join('')}
+      <div class="row row-gap-sm">
+        ${
+          leg.status === 'yes' && prevTrain
+            ? `<button type="button" class="ttd-chip active" data-copy-prev-train="${stateKey}" title="Copy Date, Train, Src, Dest, PNR, Price">📋 Copy Prev</button>`
+            : ''
+        }
+        <div class="ttd-seg">
+          ${['yes', 'no', 'cancelled']
+            .map(
+              (st) =>
+                `<button type="button" class="ttd-seg-btn ${leg.status === st ? 'active' : ''}" data-leg-status="${st}">${
+                  st === 'yes' ? 'Booked' : st === 'no' ? 'No' : 'Cancelled'
+                }</button>`
+            )
+            .join('')}
+        </div>
       </div>
     </div>
     ${
@@ -721,20 +804,35 @@ function renderTrainForm(containerId, title, stateKey) {
         ? `<div class="ttd-grid-2">
             <div class="input-group"><label class="input-label">Train Date</label><input type="date" class="input-field" data-leg-field="date" value="${TtdUtils.esc(leg.date)}" /></div>
             <div class="input-group"><label class="input-label">Train Name</label><input type="text" class="input-field" data-leg-field="trainName" value="${TtdUtils.esc(leg.trainName)}" placeholder="Narayanadri" /></div>
-            <div class="input-group" style="grid-column:span 2;"><label class="input-label">Passenger(s)</label><input type="text" class="input-field" data-leg-field="passengerName" value="${TtdUtils.esc(leg.passengerName)}" placeholder="Ramsai, Murthy" /></div>
             <div class="input-group"><label class="input-label">Src</label><input type="text" class="input-field" data-leg-field="src" value="${TtdUtils.esc(leg.src)}" placeholder="SC" /></div>
             <div class="input-group"><label class="input-label">Dest</label><input type="text" class="input-field" data-leg-field="dest" value="${TtdUtils.esc(leg.dest)}" placeholder="TPTY" /></div>
-            <div class="input-group"><label class="input-label">Coach</label><input type="text" class="input-field" data-leg-field="coach" value="${TtdUtils.esc(leg.coach)}" placeholder="B2" /></div>
-            <div class="ttd-grid-2">
-              <div class="input-group"><label class="input-label">Seat</label><input type="text" class="input-field" data-leg-field="seatNo" value="${TtdUtils.esc(leg.seatNo)}" placeholder="42" /></div>
-              <div class="input-group"><label class="input-label">Berth</label>
-                <select class="input-field" data-leg-field="berth">
-                  ${['', 'LB', 'MB', 'UB', 'SL', 'SU'].map((b) => `<option value="${b}" ${leg.berth === b ? 'selected' : ''}>${b || '—'}</option>`).join('')}
-                </select>
-              </div>
-            </div>
             <div class="input-group"><label class="input-label">PNR</label><input type="text" class="input-field font-mono" data-leg-field="pnr" value="${TtdUtils.esc(leg.pnr)}" placeholder="PNR" /></div>
             <div class="input-group"><label class="input-label">Price (₹)</label><input type="number" class="input-field" data-leg-field="price" value="${TtdUtils.esc(leg.price)}" placeholder="₹" /></div>
+          </div>
+          <div class="stack stack-sm" style="margin-top:6px;">
+            <div class="text-xs font-bold text-accent">Passengers (${leg.passengers.length} = Pilgrims)</div>
+            ${leg.passengers
+              .map(
+                (p, idx) => `
+              <div class="ttd-box" style="padding:8px 10px;">
+                <div class="ttd-grid-2" style="gap:8px;">
+                  <div class="input-group" style="grid-column:span 2;">
+                    <label class="input-label">Passenger ${idx + 1} Name</label>
+                    <input type="text" class="input-field" data-pax-idx="${idx}" data-pax-field="name" value="${TtdUtils.esc(p.name)}" placeholder="Name" />
+                  </div>
+                  <div class="input-group"><label class="input-label">Coach</label><input type="text" class="input-field" data-pax-idx="${idx}" data-pax-field="coach" value="${TtdUtils.esc(p.coach)}" placeholder="B2" /></div>
+                  <div class="ttd-grid-2" style="gap:6px;">
+                    <div class="input-group"><label class="input-label">Seat</label><input type="text" class="input-field" data-pax-idx="${idx}" data-pax-field="seatNo" value="${TtdUtils.esc(p.seatNo)}" placeholder="42" /></div>
+                    <div class="input-group"><label class="input-label">Berth</label>
+                      <select class="input-field" data-pax-idx="${idx}" data-pax-field="berth">
+                        ${['', 'LB', 'MB', 'UB', 'SL', 'SU'].map((b) => `<option value="${b}" ${p.berth === b ? 'selected' : ''}>${b || '—'}</option>`).join('')}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>`
+              )
+              .join('')}
           </div>`
         : ''
     }`;
@@ -745,9 +843,26 @@ function renderTrainForm(containerId, title, stateKey) {
       renderTrainForm(containerId, title, stateKey);
     })
   );
+  box.querySelector('[data-copy-prev-train]')?.addEventListener('click', () => {
+    if (!prevTrain) return;
+    AppState[stateKey].date = prevTrain.date || '';
+    AppState[stateKey].trainName = prevTrain.trainName || '';
+    AppState[stateKey].src = prevTrain.src || '';
+    AppState[stateKey].dest = prevTrain.dest || '';
+    AppState[stateKey].pnr = prevTrain.pnr || '';
+    AppState[stateKey].price = prevTrain.price || '';
+    renderTrainForm(containerId, title, stateKey);
+    AppUI.toast('Copied train details (kept Name, Coach, Seat, Berth)');
+  });
   box.querySelectorAll('[data-leg-field]').forEach((el) =>
     el.addEventListener('input', () => {
       AppState[stateKey][el.dataset.legField] = el.value;
+    })
+  );
+  box.querySelectorAll('[data-pax-field]').forEach((el) =>
+    el.addEventListener('input', () => {
+      const idx = Number(el.dataset.paxIdx);
+      AppState[stateKey].passengers[idx][el.dataset.paxField] = el.value;
     })
   );
 }
